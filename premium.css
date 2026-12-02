@@ -1,9 +1,9 @@
-/* ====================================================
-   IMMOBILIEN GHUMMAN – DESIGN SYSTEM
-   Modern | Regional | Vertrauenswürdig | Benutzerfreundlich
+﻿/* ====================================================
+   IMMOBILIEN GHUMMAN â€“ DESIGN SYSTEM
+   Modern | Regional | VertrauenswÃ¼rdig | Benutzerfreundlich
    ==================================================== */
 
-/* ── CSS Variables ──────────────────────────────────── */
+/* â”€â”€ CSS Variables â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 :root {
   /* Markenfarben */
   --primary:         #3070a0;
@@ -69,12 +69,12 @@
   --t-base: 0.28s var(--ease-smooth);
   --t-slow: 0.45s var(--ease-smooth);
 
-  /* Abstände */
+  /* AbstÃ¤nde */
   --section-gap:    80px;
   --section-gap-sm: 52px;
 }
 
-/* ── Animationen ─────────────────────────────────────── */
+/* â”€â”€ Animationen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -97,7 +97,7 @@
 .anim-delay-5 { animation-delay: 0.40s; }
 .anim-delay-6 { animation-delay: 0.48s; }
 
-/* ── Scroll-Fortschrittsleiste ───────────────────────── */
+/* â”€â”€ Scroll-Fortschrittsleiste â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .scroll-progress {
   position: fixed;
   top: 0; left: 0;
@@ -108,7 +108,7 @@
   transition: width 0.1s linear;
 }
 
-/* ── Top-Bar ─────────────────────────────────────────── */
+/* â”€â”€ Top-Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .top-bar {
   background: var(--premium-navy);
   color: rgba(255,255,255,0.82);
@@ -147,9 +147,9 @@
   background: rgba(255,255,255,0.22);
 }
 
-/* ── Header / Navigation ─────────────────────────────── */
+/* â”€â”€ Header / Navigation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .header {
-  /* floating glass design – positioning/background from immobilien-styles.css */
+  /* floating glass design â€“ positioning/background from immobilien-styles.css */
   z-index: 1000;
   transition: top 0.3s ease, box-shadow 0.3s ease;
 }
@@ -226,7 +226,7 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  /* Verzögertes Schließen, damit das Menü beim Mausweg nicht sofort verschwindet */
+  /* VerzÃ¶gertes SchlieÃŸen, damit das MenÃ¼ beim Mausweg nicht sofort verschwindet */
   transition: opacity var(--t-fast) .25s, transform var(--t-fast) .25s, visibility 0s linear .45s;
   z-index: 999;
 }
@@ -238,7 +238,7 @@
   transform: translateX(-50%) translateY(0);
   transition-delay: 0s;
 }
-/* Unsichtbare Hover-Brücke über die Lücke zwischen Menüpunkt und Dropdown */
+/* Unsichtbare Hover-BrÃ¼cke Ã¼ber die LÃ¼cke zwischen MenÃ¼punkt und Dropdown */
 .nav-dropdown::after {
   content: '';
   position: absolute;
@@ -324,7 +324,7 @@
 }
 .nav-contacts .contact-icon:hover { background: #dcfce7; }
 
-/* ── Hero (Startseite) ───────────────────────────────── */
+/* â”€â”€ Hero (Startseite) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .hero-premium {
   position: relative;
   min-height: 88vh;
@@ -472,7 +472,7 @@
   border-color: rgba(255,255,255,0.80);
 }
 
-/* ── Section-Überschriften ───────────────────────────── */
+/* â”€â”€ Section-Ãœberschriften â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .section-tag {
   display: inline-block;
   font-size: 0.72rem;
@@ -513,7 +513,7 @@
 }
 .section-header-center .section-subheading { margin: 0 auto; }
 
-/* ── Buttons ─────────────────────────────────────────── */
+/* â”€â”€ Buttons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .btn-premium {
   display: inline-flex;
   align-items: center;
@@ -569,7 +569,7 @@
   box-shadow: 0 4px 14px rgba(74,143,196,0.22);
 }
 
-/* ── Stats-Counter-Bereich ───────────────────────────── */
+/* â”€â”€ Stats-Counter-Bereich â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .stats-section {
   background: linear-gradient(135deg, #1e5a88 0%, #3d8dbf 100%);
   padding: 4.5rem 1.5rem;
@@ -619,7 +619,7 @@
   letter-spacing: 0.05em;
 }
 
-/* ── Service-Karten ──────────────────────────────────── */
+/* â”€â”€ Service-Karten â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .services-premium {
   padding: var(--section-gap) 0;
   background: var(--premium-offwhite);
@@ -693,7 +693,7 @@
 .service-card-link i { transition: transform var(--t-fast); }
 .service-card:hover .service-card-link i { transform: translateX(4px); }
 
-/* ── Prozess-Schritte (Modern Card Design) ───────────── */
+/* â”€â”€ Prozess-Schritte (Modern Card Design) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .process-section {
   padding: var(--section-gap) 0;
   background: linear-gradient(180deg, #f8fafd 0%, #fff 100%);
@@ -727,7 +727,7 @@
   transform: translateY(-6px);
   border-color: rgba(74,143,196,0.35);
 }
-/* Step number badge – floating at top-center of card */
+/* Step number badge â€“ floating at top-center of card */
 .process-step-number {
   position: absolute;
   top: -16px;
@@ -777,10 +777,10 @@
   line-height: 1.70;
   margin: 0;
 }
-/* Legacy alias – hide if it appears separately */
+/* Legacy alias â€“ hide if it appears separately */
 .process-step-num { display: none; }
 
-/* ── Immobilien-Karten ───────────────────────────────── */
+/* â”€â”€ Immobilien-Karten â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .properties-premium {
   padding: var(--section-gap) 0;
   background: var(--premium-offwhite);
@@ -892,7 +892,7 @@
   display: flex; align-items: center; gap: 5px;
 }
 
-/* ── Kundenbewertungen ───────────────────────────────── */
+/* â”€â”€ Kundenbewertungen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .testimonials-section {
   padding: var(--section-gap) 0;
   background: var(--premium-offwhite);
@@ -952,7 +952,7 @@
   color: var(--premium-text-lt);
 }
 
-/* ── Regionen-Karten ─────────────────────────────────── */
+/* â”€â”€ Regionen-Karten â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .regions-section {
   padding: var(--section-gap) 0;
   background: #fff;
@@ -994,7 +994,7 @@
   margin: 0;
 }
 
-/* ── Feature-Liste ───────────────────────────────────── */
+/* â”€â”€ Feature-Liste â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .feature-list {
   list-style: none;
   padding: 0; margin: 0;
@@ -1018,7 +1018,7 @@
   margin-top: 2px;
 }
 
-/* ── Info-Karten ─────────────────────────────────────── */
+/* â”€â”€ Info-Karten â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .info-card {
   background: #fff;
   border: 1px solid var(--premium-border);
@@ -1049,7 +1049,7 @@
   color: var(--green);
 }
 
-/* ── FAQ Akkordeon ───────────────────────────────────── */
+/* â”€â”€ FAQ Akkordeon â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .faq-section {
   padding: var(--section-gap) 0;
   background: var(--premium-offwhite);
@@ -1101,7 +1101,7 @@
 }
 .faq-item.open .faq-answer { display: block; }
 
-/* ── CTA-Banner ──────────────────────────────────────── */
+/* â”€â”€ CTA-Banner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .cta-banner {
   background: var(--grad-blue);
   padding: 4.5rem 1.5rem;
@@ -1160,7 +1160,7 @@
   .cta-banner-actions { justify-content: center; }
 }
 
-/* ── Formular ────────────────────────────────────────── */
+/* â”€â”€ Formular â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .form-premium {
   background: #fff;
   border: 1px solid var(--premium-border);
@@ -1236,7 +1236,7 @@
 .form-control::placeholder { color: #aab4c4; }
 select.form-control { cursor: pointer; }
 
-/* ── Kalkulator-Karte ────────────────────────────────── */
+/* â”€â”€ Kalkulator-Karte â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .calculator-card {
   background: var(--grad-navy);
   border-radius: var(--radius-xl);
@@ -1296,7 +1296,7 @@ select.form-control { cursor: pointer; }
   letter-spacing: 0.07em;
 }
 
-/* ── Tabelle ─────────────────────────────────────────── */
+/* â”€â”€ Tabelle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .table-premium {
   width: 100%;
   border-collapse: collapse;
@@ -1320,7 +1320,7 @@ select.form-control { cursor: pointer; }
 .table-premium tr:last-child td { border-bottom: none; }
 .table-premium tr:hover td { background: rgba(74,143,196,0.03); }
 
-/* ── Karte / Map ─────────────────────────────────────── */
+/* â”€â”€ Karte / Map â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .map-embed {
   width: 100%;
   height: 380px;
@@ -1330,16 +1330,16 @@ select.form-control { cursor: pointer; }
 }
 .map-embed iframe { width: 100%; height: 100%; border: none; }
 
-/* ── Breiten ─────────────────────────────────────────── */
+/* â”€â”€ Breiten â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .container-wide { max-width: 1360px; margin: 0 auto; padding: 0 1.5rem; }
 .container      { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
 .container-sm   { max-width: 880px; margin: 0 auto; padding: 0 1.5rem; }
 
-/* ── Zwei-Spalten-Layout ─────────────────────────────── */
+/* â”€â”€ Zwei-Spalten-Layout â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center; }
 @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; gap: 2rem; } }
 
-/* ── WhatsApp Float ──────────────────────────────────── */
+/* â”€â”€ WhatsApp Float â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .whatsapp-float {
   position: fixed;
   bottom: 28px; right: 28px;
@@ -1385,7 +1385,7 @@ select.form-control { cursor: pointer; }
 }
 .whatsapp-float:hover .whatsapp-float-label { display: block; }
 
-/* ── Sticky-CTA-Bar (Mobil) ──────────────────────────── */
+/* â”€â”€ Sticky-CTA-Bar (Mobil) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .sticky-cta-bar {
   display: none;
   position: fixed;
@@ -1417,7 +1417,7 @@ select.form-control { cursor: pointer; }
   .whatsapp-float { display: none; }
 }
 
-/* ── Page-Hero (Unterseiten) ─────────────────────────── */
+/* â”€â”€ Page-Hero (Unterseiten) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .page-hero {
   padding: 6rem 1.5rem 4.5rem;
   background: url('https://images.unsplash.com/photo-1570129477492-45c003edd2be?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
@@ -1479,7 +1479,7 @@ select.form-control { cursor: pointer; }
   margin-top: 1.75rem;
 }
 
-/* ── Subpage Stats Strip ─────────────────────────────── */
+/* â”€â”€ Subpage Stats Strip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 /* When hero-stats-strip is used as a standalone <section> on subpages */
 section.hero-stats-strip {
   background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
@@ -1555,7 +1555,7 @@ section.hero-stats-strip .hero-stat > i {
   section.hero-stats-strip .hero-stat + .hero-stat { border-left: none; border-top: 1px solid rgba(255,255,255,0.15); }
 }
 
-/* ── Footer ──────────────────────────────────────────── */
+/* â”€â”€ Footer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .footer-premium {
   background: #0f1e3d;
   color: rgba(255,255,255,0.72);
@@ -1642,7 +1642,7 @@ section.hero-stats-strip .hero-stat > i {
 }
 .footer-bottom-links a:hover { color: rgba(255,255,255,0.65); }
 
-/* ── Hamburger ───────────────────────────────────────── */
+/* â”€â”€ Hamburger â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .nav-hamburger {
   display: none;
   background: none; border: none; cursor: pointer;
@@ -1660,7 +1660,7 @@ section.hero-stats-strip .hero-stat > i {
 .nav-hamburger.is-open span:nth-child(2) { opacity: 0; }
 .nav-hamburger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-/* ── Mobiles Menü ────────────────────────────────────── */
+/* â”€â”€ Mobiles MenÃ¼ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .mobile-menu-overlay {
   display: none;
   position: fixed; inset: 0;
@@ -1744,7 +1744,7 @@ section.hero-stats-strip .hero-stat > i {
 .mobile-menu-contact a:nth-child(3) { background: var(--premium-gray-lt); color: var(--premium-text); }
 .mobile-menu-contact a:hover { opacity: 0.88; }
 
-/* ── Hilfsmittel ─────────────────────────────────────── */
+/* â”€â”€ Hilfsmittel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .divider-gold {
   width: 52px; height: 3px;
   background: var(--grad-blue);
@@ -1786,10 +1786,10 @@ section.hero-stats-strip .hero-stat > i {
   border-color: rgba(22,163,74,0.20);
 }
 
-/* ── Scroll-Animation ────────────────────────────────── */
+/* â”€â”€ Scroll-Animation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 /*
  * BUGFIX: reveal startet NICHT mit opacity:0
- * Elemente sind immer sichtbar. Die Animation läuft als
+ * Elemente sind immer sichtbar. Die Animation lÃ¤uft als
  * optionale Verbesserung (progressive enhancement).
  */
 .reveal {
@@ -1808,7 +1808,7 @@ section.hero-stats-strip .hero-stat > i {
   transform: translateY(0);
 }
 
-/* ── Kostenlose Analyse Section ──────────────────────── */
+/* â”€â”€ Kostenlose Analyse Section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .analyse-section {
   padding: var(--section-gap) 0;
   background: var(--premium-offwhite);
@@ -1863,7 +1863,7 @@ section.hero-stats-strip .hero-stat > i {
   .analyse-benefits { grid-template-columns: 1fr; }
 }
 
-/* ── Responsive ──────────────────────────────────────── */
+/* â”€â”€ Responsive â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @media (max-width: 1100px) {
   .nav-menu { gap: 0; }
   .nav-link { padding: 7px 9px; font-size: 0.82rem; }
@@ -1886,12 +1886,12 @@ section.hero-stats-strip .hero-stat > i {
   .cta-banner-btns { flex-direction: column; align-items: center; }
   .hero-premium-badge { font-size: 0.72rem; }
 }
-/* ═══════════════════════════════════════════════════════════════
-   NEW FEATURE CSS — Analyser, Lightbox, Mobile Nav, Favorites,
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   NEW FEATURE CSS â€” Analyser, Lightbox, Mobile Nav, Favorites,
    Gallery Enhancements, Skeleton Loading
-   ═══════════════════════════════════════════════════════════════ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-/* ── Trust Strip ─────────────────────────────────────────── */
+/* â”€â”€ Trust Strip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .analyser-trust-strip {
   background: #fff;
   border-bottom: 1px solid #e5e7eb;
@@ -1914,7 +1914,7 @@ section.hero-stats-strip .hero-stat > i {
 }
 .analyser-trust-item i { color: var(--primary, #3070a0); }
 
-/* ── Analyser Section ────────────────────────────────────── */
+/* â”€â”€ Analyser Section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .analyser-section { padding: var(--section-gap) 0; background: var(--premium-offwhite, #f8fafd); }
 
 /* Tab Nav */
@@ -2126,7 +2126,7 @@ section.hero-stats-strip .hero-stat > i {
   .analyser-tab { padding: .65rem .85rem; }
 }
 
-/* ── Gallery Enhancements ─────────────────────────────────── */
+/* â”€â”€ Gallery Enhancements â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .gallery-room-label {
   position: absolute;
   bottom: 56px;
@@ -2184,7 +2184,7 @@ section.hero-stats-strip .hero-stat > i {
   text-overflow: ellipsis;
 }
 
-/* ── Lightbox ─────────────────────────────────────────────── */
+/* â”€â”€ Lightbox â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 #gallery-lightbox {
   position: fixed;
   inset: 0;
@@ -2272,7 +2272,7 @@ section.hero-stats-strip .hero-stat > i {
 .lightbox-prev { left: .5rem; }
 .lightbox-next { right: .5rem; }
 
-/* ── Favorites ────────────────────────────────────────────── */
+/* â”€â”€ Favorites â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .fav-btn {
   display: inline-flex;
   align-items: center;
@@ -2338,7 +2338,7 @@ section.hero-stats-strip .hero-stat > i {
 .property-card-fav.fav-active,
 .property-card-fav:hover { color: #f43f5e; background: #fff; }
 
-/* ── Mobile Bottom Navigation ─────────────────────────────── */
+/* â”€â”€ Mobile Bottom Navigation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .mobile-bottom-nav {
   display: none;
   position: fixed;
@@ -2389,13 +2389,13 @@ section.hero-stats-strip .hero-stat > i {
   .mobile-bottom-nav { display: flex; }
   /* push content up so it's not hidden behind the nav */
   body { padding-bottom: 60px; }
-  /* Hide sticky CTA bar on very small screens — bottom nav replaces it */
+  /* Hide sticky CTA bar on very small screens â€” bottom nav replaces it */
   .sticky-cta-bar { display: none !important; }
   /* Move WhatsApp button up */
   .whatsapp-sticky { bottom: 72px; }
 }
 
-/* ── Skeleton Loading ─────────────────────────────────────── */
+/* â”€â”€ Skeleton Loading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @keyframes skeleton-shimmer {
   0% { background-position: -400px 0; }
   100% { background-position: 400px 0; }
@@ -2419,18 +2419,18 @@ section.hero-stats-strip .hero-stat > i {
 .skeleton-line.w-60 { width: 60%; }
 .skeleton-line.w-40 { width: 40%; }
 
-/* ── Property map ─────────────────────────────────────────── */
+/* â”€â”€ Property map â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .property-map-section { padding: 1.5rem; }
 .leaflet-container { font-family: inherit; }
 
-/* ── Skeleton grid (angebote loading state) ──────────────── */
+/* â”€â”€ Skeleton grid (angebote loading state) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .skeleton-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px,1fr));
   gap: 1.5rem;
 }
 
-/* ── Property-image wrapper positioning for fav button ───── */
+/* â”€â”€ Property-image wrapper positioning for fav button â”€â”€â”€â”€â”€ */
 .property-image { position: relative; }
 .property-card-fav {
   position: absolute;
@@ -2638,7 +2638,7 @@ section.hero-stats-strip .hero-stat > i {
   }
 }
 
-/* ─── PROZESS ──────────────────────────────────────────── */
+/* â”€â”€â”€ PROZESS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .prozess-section {
   padding: var(--section-gap, 5rem) 0;
   background: var(--premium-offwhite, #f8fafc);
@@ -2696,7 +2696,7 @@ section.hero-stats-strip .hero-stat > i {
   .prozess-step { max-width: none; flex: 0 0 calc(50% - 1rem); }
 }
 
-/* ─── AKTUELLE IMMOBILIEN ──────────────────────────────── */
+/* â”€â”€â”€ AKTUELLE IMMOBILIEN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .featured-section {
   padding: var(--section-gap, 5rem) 0;
   background: #fff;
@@ -2773,7 +2773,7 @@ section.hero-stats-strip .hero-stat > i {
   .featured-grid, .skeleton-grid-3 { grid-template-columns: 1fr; }
 }
 
-/* ─── KUNDENSTIMMEN ────────────────────────────────────── */
+/* â”€â”€â”€ KUNDENSTIMMEN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .testimonials-section {
   padding: var(--section-gap, 5rem) 0;
   background: var(--premium-offwhite, #f8fafc);
@@ -2811,7 +2811,7 @@ section.hero-stats-strip .hero-stat > i {
   .testimonials-grid { grid-template-columns: 1fr; }
 }
 
-/* ─── KONTAKT-STRIP ────────────────────────────────────── */
+/* â”€â”€â”€ KONTAKT-STRIP â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .kontakt-strip {
   padding: 4rem 0;
   background: linear-gradient(135deg, var(--primary, #1a406e), var(--premium-accent, #2d6cdf));
@@ -2849,9 +2849,9 @@ section.hero-stats-strip .hero-stat > i {
   .kontakt-strip-actions { justify-content: center; }
 }
 
-/* ══════════════════════════════════════════════════════════
-   VIDEO MODAL – Hero "Video ansehen" Button
-   ══════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   VIDEO MODAL â€“ Hero "Video ansehen" Button
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .video-modal {
   display: none;
   position: fixed;
@@ -2918,9 +2918,9 @@ section.hero-stats-strip .hero-stat > i {
   .video-modal-close { top: 8px; right: 8px; width: 34px; height: 34px; }
 }
 
-/* ══════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    GLOBAL BRIGHTNESS & READABILITY IMPROVEMENTS
-   ══════════════════════════════════════════════════════════ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /* Kontakt-Section: white background with good contrast */
 .kontakt-section-light {
@@ -2944,7 +2944,7 @@ section.hero-stats-strip .hero-stat > i {
   color: var(--premium-text-lt);
 }
 
-/* Section-Überschriften: immer dunkler Text auf hellem Grund */
+/* Section-Ãœberschriften: immer dunkler Text auf hellem Grund */
 .section-heading {
   color: #1a2d3f;
 }
@@ -2958,12 +2958,12 @@ section.hero-stats-strip .hero-stat > i {
   box-shadow: 0 2px 12px rgba(48,112,160,0.07);
 }
 
-/* Prozess-Section: klares Weiß */
+/* Prozess-Section: klares WeiÃŸ */
 .process-section {
   background: #fff;
 }
 
-/* FAQ: minimal grauer Hintergrund für Tiefe */
+/* FAQ: minimal grauer Hintergrund fÃ¼r Tiefe */
 .faq-section {
   background: #f4f8fc;
 }
@@ -2976,7 +2976,7 @@ section.hero-stats-strip .hero-stat > i {
   background: #f4f8fc;
 }
 
-/* ── Onboarding Steps (Hausverwaltung) ──────────────────── */
+/* â”€â”€ Onboarding Steps (Hausverwaltung) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .onboarding-section {
   padding: var(--section-gap) 0 calc(var(--section-gap) + 1rem);
   background: linear-gradient(180deg, #eef4fb 0%, #fff 50%, #f5f9fe 100%);
@@ -3098,11 +3098,11 @@ section.hero-stats-strip .hero-stat > i {
   .onboarding-steps-grid { grid-template-columns: 1fr; gap: 1.25rem; }
 }
 
-/* ══════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    ADDITIONAL DESIGN POLISH (2026)
-   ══════════════════════════════════════════════════════════ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-/* ── Service Cards ─────────────────────────────────────── */
+/* â”€â”€ Service Cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .service-card {
   transition: box-shadow var(--t-base), transform var(--t-base), border-color var(--t-base);
 }
@@ -3121,7 +3121,7 @@ section.hero-stats-strip .hero-stat > i {
   box-shadow: 0 6px 18px rgba(48,112,160,0.28);
 }
 
-/* ── Testimonials ──────────────────────────────────────── */
+/* â”€â”€ Testimonials â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .testimonial-card {
   transition: box-shadow var(--t-base), transform var(--t-base), border-color var(--t-base);
 }
@@ -3131,14 +3131,14 @@ section.hero-stats-strip .hero-stat > i {
   border-color: rgba(74,143,196,0.22);
 }
 
-/* ── Section Headings ──────────────────────────────────── */
+/* â”€â”€ Section Headings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .section-heading .accent,
 .section-heading span.accent {
   color: var(--accent);
   position: relative;
 }
 
-/* ── CTA Section ───────────────────────────────────────── */
+/* â”€â”€ CTA Section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .cta-section, .contact-strip {
   background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
   position: relative;
@@ -3152,7 +3152,7 @@ section.hero-stats-strip .hero-stat > i {
   pointer-events: none;
 }
 
-/* ── Sticky Nav — scrolled state ──────────────────────── */
+/* â”€â”€ Sticky Nav â€” scrolled state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .nav-premium {
   transition: box-shadow var(--t-base), background var(--t-base);
 }
@@ -3163,7 +3163,7 @@ section.hero-stats-strip .hero-stat > i {
   backdrop-filter: blur(12px);
 }
 
-/* ── Mobile Menu Polish ────────────────────────────────── */
+/* â”€â”€ Mobile Menu Polish â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .mobile-menu {
   box-shadow: 4px 0 30px rgba(15,30,60,0.18);
 }
@@ -3183,7 +3183,7 @@ section.hero-stats-strip .hero-stat > i {
   font-weight: var(--fw-bold);
 }
 
-/* ── Scroll Reveal Animations ──────────────────────────── */
+/* â”€â”€ Scroll Reveal Animations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .reveal {
   opacity: 0;
   transform: translateY(24px);
@@ -3212,7 +3212,7 @@ section.hero-stats-strip .hero-stat > i {
 .reveal-delay-3 { transition-delay: 0.24s; }
 .reveal-delay-4 { transition-delay: 0.32s; }
 
-/* ── FAQ / Accordion ───────────────────────────────────── */
+/* â”€â”€ FAQ / Accordion â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .faq-question {
   display: flex;
   align-items: center;
@@ -3241,7 +3241,7 @@ section.hero-stats-strip .hero-stat > i {
   line-height: 1.72;
 }
 
-/* ── Print styles ──────────────────────────────────────── */
+/* â”€â”€ Print styles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @media print {
   .nav-premium, .top-bar, .mobile-menu, .mobile-overlay,
   .whatsapp-fab, .back-to-top, .cookie-banner,
@@ -3253,7 +3253,7 @@ section.hero-stats-strip .hero-stat > i {
   .page-hero::before { display: none; }
 }
 
-/* ─── RATGEBER CARDS ─────────────────────────────────── */
+/* â”€â”€â”€ RATGEBER CARDS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .ratgeber-card {
   cursor: pointer;
   transition: transform var(--t-fast), box-shadow var(--t-fast);
@@ -3263,7 +3263,7 @@ section.hero-stats-strip .hero-stat > i {
   box-shadow: 0 16px 48px rgba(15,31,61,.12);
 }
 
-/* ── Mobile Hardening (No horizontal scroll) ───────────────── */
+/* â”€â”€ Mobile Hardening (No horizontal scroll) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 html, body {
   max-width: 100%;
   overflow-x: hidden;
@@ -3416,7 +3416,7 @@ html, body {
   }
 }
 
-/* ── Reveal Variants (fade/slide/zoom) ────────────────────── */
+/* â”€â”€ Reveal Variants (fade/slide/zoom) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .reveal[data-reveal="fade"] {
   opacity: 0;
   transform: translateY(0);
@@ -3457,7 +3457,7 @@ html, body {
   }
 }
 
-/* ─── ÜBER UNS SECTION ──────────────────────────────────── */
+/* â”€â”€â”€ ÃœBER UNS SECTION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .uu-section {
   padding: var(--section-gap) 0;
   background: var(--premium-offwhite, #f8f9fb);
@@ -3537,9 +3537,9 @@ html, body {
   .uu-kpi:last-child { grid-column: 1 / -1; }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   INDEX.PHP — Google Reviews Section
-   ═══════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   INDEX.PHP â€” Google Reviews Section
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .google-reviews-section {
     background: #fff;
     padding: var(--section-gap) 0;
@@ -3716,9 +3716,9 @@ html, body {
     .google-aggregate-badge { flex-wrap: wrap; justify-content: center; gap: 8px; text-align: center; }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   INDEX.PHP — FAQ Tabs + Accordion
-   ═══════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   INDEX.PHP â€” FAQ Tabs + Accordion
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .faq-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -3812,9 +3812,9 @@ html, body {
     .faq-tabs { gap: .5rem; }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   INDEX.PHP — Kontakt Section
-   ═══════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   INDEX.PHP â€” Kontakt Section
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .kontakt-section-new {
     background: #f4f8fc;
     padding: var(--section-gap) 0;
@@ -3962,30 +3962,30 @@ html, body {
     box-shadow: 0 6px 24px rgba(59,130,246,0.4);
 }
 .kform-submit-btn:active { transform: none; }
-/* ── Form header ── */
+/* â”€â”€ Form header â”€â”€ */
 .kform-header { margin-bottom: 1.25rem; }
 .kform-subtitle { font-size: 0.85rem; color: var(--premium-text-lt, #475569); margin: 0.3rem 0 0; font-weight: 400; }
 .kform-trust { text-align: center; font-size: 0.78rem; color: #9ca3af; margin-top: 0.75rem; }
 .kform-trust i { color: #22c55e; margin-right: 4px; }
 
-/* ── Field error state ── */
+/* â”€â”€ Field error state â”€â”€ */
 .kform-field.has-error input,
 .kform-field.has-error textarea { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.12); background: #fff5f5; }
 .kform-field.has-error label { color: #dc2626; }
 
-/* ── Captcha row ── */
+/* â”€â”€ Captcha row â”€â”€ */
 .kform-captcha-row label { font-size: 0.82rem; font-weight: 600; color: #374151; text-transform: none; letter-spacing: 0; }
 .kform-captcha-q { color: #1d4ed8; font-weight: 700; }
 .kform-captcha-note { display: block; margin-top: 4px; font-size: 0.72rem; color: #9ca3af; font-weight: 400; text-transform: none; letter-spacing: 0; }
 .kform-captcha-row input { max-width: 140px; }
 
-/* ── Submit button states ── */
+/* â”€â”€ Submit button states â”€â”€ */
 .kform-submit-btn .kbtn-spinner { display: none; }
 .kform-submit-btn.is-loading .kbtn-text    { display: none; }
 .kform-submit-btn.is-loading .kbtn-spinner { display: inline; }
 .kform-submit-btn:disabled { opacity: 0.75; cursor: not-allowed; transform: none !important; box-shadow: none; }
 
-/* ── Error state ── */
+/* â”€â”€ Error state â”€â”€ */
 #kformError {
     display: none;
     margin-top: 1.25rem;
@@ -4010,7 +4010,7 @@ html, body {
 }
 .kform-mailto-btn:hover { background: #b91c1c; }
 
-/* ── Success state ── */
+/* â”€â”€ Success state â”€â”€ */
 #kformSuccess {
     text-align: center;
     padding: 2.5rem 1.5rem;
@@ -4040,7 +4040,7 @@ html, body {
     .kform-captcha-row input { max-width: 100%; }
 }
 
-/* ── Hero kompakt (Override) ─────────────────────────── */
+/* â”€â”€ Hero kompakt (Override) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .hero-premium { min-height: 0; padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
 .hero-premium::before {
   background: linear-gradient(160deg, rgba(10,22,45,0.62) 0%, rgba(20,55,95,0.48) 100%);
@@ -4076,7 +4076,7 @@ html, body {
 }
 .hero-stat-google:hover { background: rgba(255,255,255,0.22); }
 .hero-stat-stars { color: #fbbf24; letter-spacing: 1px; font-size: 0.9rem; }
-/* Lesbarkeit (Kontrast ≥ 4.5:1): dunklerer Verlauf */
+/* Lesbarkeit (Kontrast â‰¥ 4.5:1): dunklerer Verlauf */
 .hero-premium::before {
   background: linear-gradient(180deg, rgba(8,18,38,0.72) 0%, rgba(12,34,66,0.62) 100%);
 }
@@ -4099,7 +4099,7 @@ html, body {
   .btn-hero-secondary { width: auto; }
 }
 
-/* Fixe Navigation nicht überdecken lassen + ruhige Vertrauensleiste */
+/* Fixe Navigation nicht Ã¼berdecken lassen + ruhige Vertrauensleiste */
 .hero-premium { padding-top: clamp(7.5rem, 11vw, 9rem); padding-bottom: clamp(2.5rem, 5vw, 3.5rem); }
 .hero-stats-strip .hero-stat-num { font-size: 1.05rem; font-weight: 700; }
 .hero-stat-google { gap: 8px !important; padding: 7px 16px !important; }
@@ -4121,7 +4121,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* Apple HIG: Zielgröße ≥ 44 pt, reduzierte Bewegung/Transparenz, Hero-Rhythmus */
+/* Apple HIG: ZielgrÃ¶ÃŸe â‰¥ 44 pt, reduzierte Bewegung/Transparenz, Hero-Rhythmus */
 .hero-stat-google { min-height: 44px; }
 .hero-trust-badges { margin-top: 1.5rem; }
 @media (prefers-reduced-motion: reduce) {
@@ -4140,7 +4140,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 }.hero-stat-google .hero-stat-label strong { display: inline; }
 .hero-stats-strip .hero-stat-google .hero-stat-label { display: inline !important; white-space: nowrap; }
 
-/* Alle Seiten: Fokus überstimmt lokale outline:none, Skip-Link, reduzierte Bewegung */
+/* Alle Seiten: Fokus Ã¼berstimmt lokale outline:none, Skip-Link, reduzierte Bewegung */
 :focus-visible { outline: 2px solid var(--primary, #3070a0) !important; outline-offset: 2px; }
 a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 3px; }
 .navbar a:focus-visible, .hero-premium a:focus-visible, .hero-premium button:focus-visible { outline-color: #fff !important; }
@@ -4160,12 +4160,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
     transition-duration: 0.01ms !important;
   }
 }
-/* Homepage: Zielgrößen ≥ 44 pt für Slider, FAQ und Tabs */
+/* Homepage: ZielgrÃ¶ÃŸen â‰¥ 44 pt fÃ¼r Slider, FAQ und Tabs */
 .reviews-btn { min-width: 44px; min-height: 44px; }
 .reviews-dot { position: relative; }
 .reviews-dot::after { content: ""; position: absolute; inset: -18px -3px; }
 .faq-tab, .faq-acc-trigger { min-height: 44px; }
-/* UX-Checkliste: einheitliche Regeln für alle Seiten */
+/* UX-Checkliste: einheitliche Regeln fÃ¼r alle Seiten */
 .sticky-cta-bar { padding-bottom: calc(0.65rem + env(safe-area-inset-bottom)); }
 .sticky-cta-bar a { min-height: 44px; padding: 0; background: transparent; border: 1.5px solid rgba(255,255,255,0.35); color: #fff; }
 .sticky-cta-bar a:active, .btn:active, button:active { transform: scale(0.98); }
@@ -4175,7 +4175,7 @@ input:not([type=hidden]):not([type=checkbox]):not([type=range]), select, textare
 input[type=checkbox] { width: 24px; height: 24px; }
 input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #c0392b !important; }
 
-/* ── Hero (hx): hell, linksbündig, mit aktuellen Angeboten ── */
+/* â”€â”€ Hero (hx): hell, linksbÃ¼ndig, mit aktuellen Angeboten â”€â”€ */
 .hx {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; align-items: center;
@@ -4385,10 +4385,10 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
   #immobilien .featured-meta { flex-wrap: wrap; gap: 0.25rem 0.6rem; }
   #immobilien .featured-price { overflow-wrap: anywhere; }
 }
-/* ══════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    Frosted-Glass Look: weicher, unscharfer Farbverlauf-Hintergrund
-   + Glas-Karten statt reinem Weiß
-   ══════════════════════════════════════════════════════════ */
+   + Glas-Karten statt reinem WeiÃŸ
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 :root {
   --glass-bg: rgba(255,255,255,0.58);
   --glass-bg-strong: rgba(255,255,255,0.72);
@@ -4396,31 +4396,42 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
   --glass-shadow: 0 8px 32px rgba(48,70,110,0.10);
   --glass-blur: blur(18px) saturate(150%);
 }
-html { background: #e9eef7; }
-body {
-  background-color: transparent;
-  position: relative;
+/* Sektionen behalten ihren Hintergrund, bekommen aber sanfte Farbwolken
+   (Blau / GrÃ¼n / Rot), hinter denen das Glas sichtbar blurt */
+:root {
+  --tint-blue:  radial-gradient(42% 55% at 8% 18%, rgba(74,143,196,0.30), transparent 70%), radial-gradient(38% 50% at 94% 85%, rgba(74,143,196,0.18), transparent 70%), #f4f8fd;
+  --tint-green: radial-gradient(42% 55% at 92% 15%, rgba(46,160,110,0.24), transparent 70%), radial-gradient(38% 50% at 6% 88%, rgba(46,160,110,0.14), transparent 70%), #f4faf7;
+  --tint-red:   radial-gradient(42% 55% at 6% 20%, rgba(220,90,90,0.18), transparent 70%), radial-gradient(38% 50% at 94% 85%, rgba(220,90,90,0.11), transparent 70%), #fdf6f6;
 }
-body::before {
-  content: '';
-  position: fixed;
-  inset: -10%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(45% 40% at 10% 15%, rgba(74,143,196,0.85), transparent 72%),
-    radial-gradient(40% 38% at 90% 20%, rgba(160,130,220,0.75), transparent 72%),
-    radial-gradient(45% 42% at 80% 85%, rgba(240,140,165,0.75), transparent 72%),
-    radial-gradient(42% 40% at 15% 88%, rgba(90,150,215,0.70), transparent 72%);
-  filter: blur(30px);
-}
+#analyse, #prozess, #immobilien, .analyser-section, .process-section { background: var(--tint-blue) !important; }
+#bewertung, #bewertungen, .regions-section, .stats-section { background: var(--tint-green) !important; }
+#services, #ueber-uns, #faq, .faq-section, .testimonials-section { background: var(--tint-red) !important; }
+#bewertungen { background: var(--tint-green) !important; }
+.hx { background: radial-gradient(40% 55% at 8% 20%, rgba(74,143,196,0.34), transparent 70%), radial-gradient(35% 45% at 55% 95%, rgba(46,160,110,0.20), transparent 70%), radial-gradient(30% 40% at 40% 0%, rgba(220,90,90,0.14), transparent 70%), #f2f8fe; }
+.hx::after { background: linear-gradient(90deg, rgba(246,250,255,0.55) 0%, rgba(246,250,255,0.38) 62%, rgba(246,250,255,0) 100%); }
 
-/* Sektionen mit weißem/hellem Vollton → transparent, damit der Verlauf durchscheint */
-.process-section, .testimonials-section, .regions-section, .faq-section,
-.google-reviews-section, .analyser-section, .featured-section, .analyse-section,
-.prozess-section, .onboarding-section, .uu-section, .stats-section {
-  background: transparent !important;
+/* Hero-Container und Buttons als Glas */
+.hx-proof, .hx-media {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow);
 }
+.hx-play, .btn-outline-premium, .btn-kontakt-outline, .btn-hero-secondary {
+  background: rgba(255,255,255,0.45) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+  border: 1.5px solid rgba(255,255,255,0.75) !important;
+  box-shadow: 0 6px 20px rgba(48,70,110,0.10);
+}
+.hx-play { color: var(--primary); }
+.hx-cta, .btn-premium, .btn-kontakt-primary, .btn-hero-primary {
+  background: linear-gradient(135deg, rgba(74,143,196,0.92), rgba(48,112,160,0.88)) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%);
+  border: 1.5px solid rgba(255,255,255,0.45) !important;
+  box-shadow: 0 10px 26px rgba(48,112,160,0.30), inset 0 1px 0 rgba(255,255,255,0.35);
+  color: #fff !important;
+}
+.btn-hero-primary { color: var(--primary) !important; background: rgba(255,255,255,0.82) !important; }
 
 /* Karten als Milchglas */
 .service-card, .testimonial-card, .region-card, .info-card, .faq-item,
@@ -4445,5 +4456,31 @@ body::before {
 
 @media (prefers-reduced-transparency: reduce) {
   :root { --glass-bg: #fff; --glass-bg-strong: #fff; }
-  body::before { display: none; }
 }
+
+/* â”€â”€ Angebotsseite: Hero-Highlights + Glas-Karten â”€â”€ */
+.hero-featured { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; max-width: 900px; margin: 2.25rem auto 0; text-align: left; }
+.hero-featured-card {
+  display: flex; gap: .85rem; align-items: center; padding: .6rem; border-radius: 16px; text-decoration: none; color: #0f2a45;
+  background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.7);
+  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 10px 30px rgba(15,42,69,0.18); transition: transform .2s ease, background .2s ease;
+}
+.hero-featured-card:hover { transform: translateY(-3px); background: rgba(255,255,255,0.75); }
+.hero-featured-img { position: relative; flex: 0 0 76px; height: 76px; border-radius: 12px; background: #cfdceb center/cover no-repeat; overflow: hidden; }
+.hero-featured-img em { position: absolute; left: 4px; bottom: 4px; padding: 1px 7px; border-radius: 99px; font-size: .62rem; font-weight: 700; line-height: 1.5; font-style: normal; color: #fff; background: rgba(48,112,160,0.9); }
+.hero-featured-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hero-featured-body strong { font-size: 1.05rem; font-weight: 800; color: #1a4b73; }
+.hero-featured-body span { font-size: .8rem; color: #35506b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-featured-body small { font-size: .74rem; color: #5e7380; }
+@media (max-width: 820px) { .hero-featured { grid-template-columns: 1fr; max-width: 420px; } }
+
+.angebote-page-v2 #properties-grid .property-card {
+  background: rgba(255,255,255,0.62) !important; border: 1px solid rgba(255,255,255,0.75) !important; border-radius: 18px !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 8px 28px rgba(48,70,110,0.10) !important;
+}
+.angebote-page-v2 #properties-grid .property-card:hover { background: rgba(255,255,255,0.8) !important; box-shadow: 0 16px 38px rgba(48,70,110,0.18) !important; }
+.angebote-page-v2 #properties-grid .property-fact, .angebote-page-v2 #properties-grid .property-facts { border-color: rgba(48,112,160,0.12) !important; }
+.angebote-page-v2 #properties-grid .property-fact i { background: rgba(74,143,196,0.12); border-radius: 8px; padding: .4rem; flex-basis: 2rem; font-size: 1rem; }
+.angebote-page-v2 .angebote-section { background: var(--tint-blue); }
