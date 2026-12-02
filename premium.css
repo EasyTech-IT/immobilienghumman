@@ -4385,3 +4385,65 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
   #immobilien .featured-meta { flex-wrap: wrap; gap: 0.25rem 0.6rem; }
   #immobilien .featured-price { overflow-wrap: anywhere; }
 }
+/* ══════════════════════════════════════════════════════════
+   Frosted-Glass Look: weicher, unscharfer Farbverlauf-Hintergrund
+   + Glas-Karten statt reinem Weiß
+   ══════════════════════════════════════════════════════════ */
+:root {
+  --glass-bg: rgba(255,255,255,0.58);
+  --glass-bg-strong: rgba(255,255,255,0.72);
+  --glass-border: rgba(255,255,255,0.65);
+  --glass-shadow: 0 8px 32px rgba(48,70,110,0.10);
+  --glass-blur: blur(18px) saturate(150%);
+}
+html { background: #e9eef7; }
+body {
+  background-color: transparent;
+  position: relative;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(45% 40% at 10% 15%, rgba(74,143,196,0.85), transparent 72%),
+    radial-gradient(40% 38% at 90% 20%, rgba(160,130,220,0.75), transparent 72%),
+    radial-gradient(45% 42% at 80% 85%, rgba(240,140,165,0.75), transparent 72%),
+    radial-gradient(42% 40% at 15% 88%, rgba(90,150,215,0.70), transparent 72%);
+  filter: blur(30px);
+}
+
+/* Sektionen mit weißem/hellem Vollton → transparent, damit der Verlauf durchscheint */
+.process-section, .testimonials-section, .regions-section, .faq-section,
+.google-reviews-section, .analyser-section, .featured-section, .analyse-section,
+.prozess-section, .onboarding-section, .uu-section, .stats-section {
+  background: transparent !important;
+}
+
+/* Karten als Milchglas */
+.service-card, .testimonial-card, .region-card, .info-card, .faq-item,
+.analyser-card, .svc-card, .featured-card, .review-card, .ob-step-card,
+.ratgeber-card, .google-aggregate-badge, .property-map-section {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow);
+}
+.service-card:hover, .testimonial-card:hover, .region-card:hover, .info-card:hover,
+.svc-card:hover, .featured-card:hover, .review-card:hover, .ratgeber-card:hover {
+  background: var(--glass-bg-strong) !important;
+}
+
+/* Heros: Inhalts-Badges und Statistik-Leiste als Glas */
+.hero-premium-badge, .page-hero-badge, .hero-stats-strip {
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-bg: #fff; --glass-bg-strong: #fff; }
+  body::before { display: none; }
+}
