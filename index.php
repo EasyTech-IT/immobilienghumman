@@ -111,8 +111,17 @@ require_once __DIR__ . '/includes/header.php';
                 $hArea = (float)($hp['area'] ?? 0);
                 $hRooms = (string)($hp['rooms'] ?? '');
                 $hUrl = BASE . '/immobilie/' . rawurlencode((string)($hp['slug'] ?? ''));
+                $hImg = trim((string)($hp['main_image'] ?? ''));
+                if ($hImg === '') {
+                    $hImgs = json_decode((string)($hp['images'] ?? ''), true);
+                    if (is_array($hImgs) && $hImgs) {
+                        $hFirst = reset($hImgs);
+                        $hImg = is_array($hFirst) ? (string)($hFirst['url'] ?? '') : (string)$hFirst;
+                    }
+                }
             ?>
             <a class="hx-slide<?= $i === 0 ? ' is-active' : '' ?>" href="<?= htmlspecialchars($hUrl) ?>" <?= $i === 0 ? '' : 'tabindex="-1" aria-hidden="true"' ?>>
+                <span class="hx-slide-img"<?= $hImg !== '' ? ' style="background-image:url(\'' . htmlspecialchars($hImg, ENT_QUOTES) . '\')"' : '' ?> aria-hidden="true"><em><?= $hRent ? 'Mieten' : 'Kaufen' ?></em></span>
                 <span class="hx-slide-info">
                     <span class="hx-slide-tag"><?= $hRent ? 'Zur Miete' : 'Zum Kauf' ?></span>
                     <strong><?= htmlspecialchars((string)($hp['title'] ?? 'Immobilienangebot')) ?></strong>

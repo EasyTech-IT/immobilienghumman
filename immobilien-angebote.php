@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/includes/config.php';
 $pageTitle       = 'Immobilienangebote – Immobilien Ghumman';
 $pageDescription = 'Alle verfügbaren Immobilienangebote von Immobilien Ghumman. Häuser, Wohnungen und Gewerbeobjekte in Bad Vilbel und der Rhein-Main-Region.';
@@ -401,24 +401,6 @@ $extraScripts =
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<?php
-$ssrProps = [];
-try {
-    $port = defined('DB_PORT') ? DB_PORT : 3306;
-    $charset = defined('DB_CHARSET') ? DB_CHARSET : 'utf8mb4';
-    $ssrPdo = new PDO('mysql:host=' . DB_HOST . ';port=' . $port . ';dbname=' . DB_NAME . ';charset=' . $charset, DB_USER, DB_PASS, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
-    $ssrProps = $ssrPdo->query(
-        "SELECT id, title, slug, location, zip, offer_type, type, price, area, rooms,
-                warm_rent, main_image, images, created_at
-           FROM properties WHERE status = 'available' AND slug <> '' ORDER BY created_at DESC LIMIT 100"
-    )->fetchAll();
-} catch (Throwable $e) {
-    error_log('Angebote SSR failed: ' . $e->getMessage());
-}
-?>
 <main class="angebote-page-v2">
 <section class="angebote-hero">
     <div class="container">
@@ -429,36 +411,6 @@ try {
             <input id="propertySearch" type="search" placeholder="Adresse, Stadt oder Region suchen" autocomplete="off">
             <button type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Suchen</button>
         </form>
-        <?php if ($ssrProps): ?>
-        <div class="hero-featured" aria-label="Neueste Angebote">
-            <?php foreach (array_slice($ssrProps, 0, 3) as $hp):
-                $hImg = trim((string)($hp['main_image'] ?? ''));
-                if ($hImg === '') {
-                    $hImgs = json_decode((string)($hp['images'] ?? ''), true);
-                    if (is_array($hImgs) && $hImgs) {
-                        $hFirst = reset($hImgs);
-                        $hImg = is_array($hFirst) ? (string)($hFirst['url'] ?? '') : (string)$hFirst;
-                    }
-                }
-                $hPrice = (float)($hp['price'] ?? 0);
-                $hBuy = strtolower((string)($hp['offer_type'] ?? '')) === 'kauf';
-                $hMeta = [];
-                if ((float)($hp['rooms'] ?? 0) > 0) $hMeta[] = number_format((float)$hp['rooms'], 1, ',', '.') . ' Zi.';
-                if ((float)($hp['area'] ?? 0) > 0) $hMeta[] = number_format((float)$hp['area'], 0, ',', '.') . ' m²';
-            ?>
-            <a class="hero-featured-card" href="<?= BASE ?>/immobilie/<?= rawurlencode((string)$hp['slug']) ?>">
-                <span class="hero-featured-img"<?php if ($hImg !== ''): ?> style="background-image:url('<?= htmlspecialchars($hImg, ENT_QUOTES) ?>')"<?php endif; ?>>
-                    <em><?= $hBuy ? 'Kaufen' : 'Mieten' ?></em>
-                </span>
-                <span class="hero-featured-body">
-                    <strong><?= $hPrice > 0 ? number_format($hPrice, 0, ',', '.') . ' €' : 'Auf Anfrage' ?></strong>
-                    <span><i class="fas fa-location-dot" aria-hidden="true"></i> <?= htmlspecialchars((string)($hp['location'] ?? ''), ENT_QUOTES) ?></span>
-                    <small><?= htmlspecialchars(implode(' · ', $hMeta), ENT_QUOTES) ?></small>
-                </span>
-            </a>
-            <?php endforeach; ?>
-        </div>
-        <?php endif; ?>
     </div>
 </section>
 
@@ -484,7 +436,24 @@ try {
             <button class="filter-btn" type="button" data-filter="wohnung" aria-pressed="false">Wohnungen</button>
             <button class="filter-btn" type="button" data-filter="gewerbe" aria-pressed="false">Gewerbe</button>
         </div>
-
+<?php
+$ssrProps = [];
+try {
+    $port = defined('DB_PORT') ? DB_PORT : 3306;
+    $charset = defined('DB_CHARSET') ? DB_CHARSET : 'utf8mb4';
+    $ssrPdo = new PDO('mysql:host=' . DB_HOST . ';port=' . $port . ';dbname=' . DB_NAME . ';charset=' . $charset, DB_USER, DB_PASS, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+    $ssrProps = $ssrPdo->query(
+        "SELECT id, title, slug, location, zip, offer_type, type, price, area, rooms,
+                warm_rent, main_image, images, created_at
+           FROM properties WHERE status = 'available' AND slug <> '' ORDER BY created_at DESC LIMIT 100"
+    )->fetchAll();
+} catch (Throwable $e) {
+    error_log('Angebote SSR failed: ' . $e->getMessage());
+}
+?>
         <div id="properties-grid" aria-live="polite">
             <?php if ($ssrProps): ?>
                 <div class="properties-grid-inner">

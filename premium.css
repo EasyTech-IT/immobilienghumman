@@ -1,4 +1,4 @@
-﻿/* ====================================================
+/* ====================================================
    IMMOBILIEN GHUMMAN â€“ DESIGN SYSTEM
    Modern | Regional | VertrauenswÃ¼rdig | Benutzerfreundlich
    ==================================================== */
@@ -4459,22 +4459,6 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
 }
 
 /* â”€â”€ Angebotsseite: Hero-Highlights + Glas-Karten â”€â”€ */
-.hero-featured { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; max-width: 900px; margin: 2.25rem auto 0; text-align: left; }
-.hero-featured-card {
-  display: flex; gap: .85rem; align-items: center; padding: .6rem; border-radius: 16px; text-decoration: none; color: #0f2a45;
-  background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.7);
-  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: 0 10px 30px rgba(15,42,69,0.18); transition: transform .2s ease, background .2s ease;
-}
-.hero-featured-card:hover { transform: translateY(-3px); background: rgba(255,255,255,0.75); }
-.hero-featured-img { position: relative; flex: 0 0 76px; height: 76px; border-radius: 12px; background: #cfdceb center/cover no-repeat; overflow: hidden; }
-.hero-featured-img em { position: absolute; left: 4px; bottom: 4px; padding: 1px 7px; border-radius: 99px; font-size: .62rem; font-weight: 700; line-height: 1.5; font-style: normal; color: #fff; background: rgba(48,112,160,0.9); }
-.hero-featured-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.hero-featured-body strong { font-size: 1.05rem; font-weight: 800; color: #1a4b73; }
-.hero-featured-body span { font-size: .8rem; color: #35506b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hero-featured-body small { font-size: .74rem; color: #5e7380; }
-@media (max-width: 820px) { .hero-featured { grid-template-columns: 1fr; max-width: 420px; } }
-
 .angebote-page-v2 #properties-grid .property-card {
   background: rgba(255,255,255,0.62) !important; border: 1px solid rgba(255,255,255,0.75) !important; border-radius: 18px !important;
   -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
@@ -4484,3 +4468,15 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
 .angebote-page-v2 #properties-grid .property-fact, .angebote-page-v2 #properties-grid .property-facts { border-color: rgba(48,112,160,0.12) !important; }
 .angebote-page-v2 #properties-grid .property-fact i { background: rgba(74,143,196,0.12); border-radius: 8px; padding: .4rem; flex-basis: 2rem; font-size: 1rem; }
 .angebote-page-v2 .angebote-section { background: var(--tint-blue); }
+
+/* ── Startseiten-Hero: Angebots-Slider mit Bild, als Glas ── */
+.hx-media { border-radius: 22px; }
+.hx-slide { display: flex; gap: .9rem; align-items: center; }
+.hx-slide-img { position: relative; flex: 0 0 104px; height: 104px; border-radius: 14px; overflow: hidden; background: #cfdceb center/cover no-repeat; box-shadow: 0 4px 14px rgba(15,42,69,0.18); }
+.hx-slide-img em { position: absolute; left: 6px; bottom: 6px; padding: 1px 8px; border-radius: 99px; font-size: .66rem; font-weight: 700; line-height: 1.6; font-style: normal; color: #fff; background: rgba(48,112,160,0.9); }
+.hx-slide-info { flex: 1; min-width: 0; }
+.hx-slide-info strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .98rem; }
+.hx-slide-tag { display: none; }
+.hx-slide-meta { align-items: center; }
+.hx-slide-price { margin-left: 0; flex-basis: 100%; font-size: 1.15rem; color: #1a4b73; }
+@media (max-width: 560px) { .hx-slide-img { flex-basis: 84px; height: 84px; } }
