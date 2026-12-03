@@ -1,13 +1,14 @@
 <?php
 require_once __DIR__ . '/_auth_check.php';
 require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../includes/flyer-qr.php';
 
 header('Cache-Control: no-store');
 $properties = db()->query("SELECT id, title, location, status FROM properties ORDER BY created_at DESC")->fetchAll();
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $property = null;
 if ($id) {
-    $stmt = db()->prepare('SELECT id, title, slug, location, offer_type, price, area, rooms, bathrooms, available_from, features, extra_data, main_image, images, status FROM properties WHERE id = ?');
+    $stmt = db()->prepare('SELECT id, title, slug, type, location, offer_type, price, area, rooms, bathrooms, available_from, features, extra_data, main_image, images, status FROM properties WHERE id = ?');
     $stmt->execute([$id]);
     $property = $stmt->fetch() ?: null;
     if (!$property) {
@@ -28,10 +29,7 @@ if ($property) {
     $slug = trim((string)($property['slug'] ?? ''));
     if ($slug !== '') {
         $propertyUrl = rtrim(SITE_URL, '/') . BASE . '/immobilie/' . rawurlencode($slug);
-        $qrCode = (new \chillerlan\QRCode\QRCode(new \chillerlan\QRCode\QROptions([
-            'outputType' => \chillerlan\QRCode\QRCode::OUTPUT_MARKUP_SVG,
-            'eccLevel' => \chillerlan\QRCode\QRCode::ECC_M,
-        ])))->render($propertyUrl);
+        $qrCode = flyer_qr_data_uri($propertyUrl);
     }
     $allImages = json_decode((string)($property['images'] ?? ''), true);
     $allImages = is_array($allImages) ? $allImages : [];
@@ -95,8 +93,9 @@ $activePage = 'flyer';
                 <label for="flyer-description">Kurze Lagebeschreibung <span class="flyer-field-hint">(ohne Straße und Hausnummer)</span></label>
                 <textarea id="flyer-description" maxlength="120" rows="3"></textarea>
                 <div class="form-row">
+                    <div><label for="flyer-property-type">Objektart</label><input id="flyer-property-type" type="text" maxlength="40" value="<?= $e($property['type'] ?? '') ?>"></div>
                     <div><label for="flyer-location">Ort oder Stadtteil</label><input id="flyer-location" type="text" maxlength="50" value="<?= $e($property['location'] ?? '') ?>"></div>
-                    <div><label for="flyer-price">Preis</label><input id="flyer-price" type="text" maxlength="35" value="<?= $e((float)$property['price'] > 0 ? number_format((float)$property['price'], 0, ',', '.') . ' €' : 'Auf Anfrage') ?>"></div>
+                    <div><label for="flyer-price">Preis</label><input id="flyer-price" type="text" maxlength="35" value="<?= $e((float)$property['price'] > 0 ? number_format((float)$property['price'], 0, ',', '.') . ' €' : '') ?>"></div>
                     <div><label for="flyer-rooms">Zimmer</label><input id="flyer-rooms" type="text" maxlength="20" value="<?= $e((float)$property['rooms'] > 0 ? rtrim(rtrim(number_format((float)$property['rooms'], 1, ',', ''), '0'), ',') : '') ?>"></div>
                     <div><label for="flyer-area">Fläche in m²</label><input id="flyer-area" type="text" maxlength="20" value="<?= $e((float)$property['area'] > 0 ? rtrim(rtrim(number_format((float)$property['area'], 1, ',', ''), '0'), ',') : '') ?>"></div>
                     <div><label for="flyer-bedrooms">Schlafzimmer</label><input id="flyer-bedrooms" type="text" maxlength="10" value="<?= $e($extra['bedrooms'] ?? '') ?>"></div>
@@ -118,12 +117,30 @@ $activePage = 'flyer';
                 <label for="flyer-features">Ausstattung <span class="flyer-field-hint">(bis zu sechs Zeilen)</span></label>
                 <textarea id="flyer-features" maxlength="300" rows="6"><?= $e(implode("\n", $features)) ?></textarea>
                 <fieldset class="flyer-images">
-                    <legend>Bilder auswählen</legend>
-                    <div class="flyer-images-heading"><p>Das erste ausgewählte Bild ist das Hauptbild.</p><span id="flyer-image-count" aria-live="polite"><?= min(count($images), 4) ?> / 4 ausgewählt</span></div>
-                    <?php if (!$images): ?><p>Für dieses Angebot sind keine Bilder hinterlegt. Ein Flyer ohne Bilder ist möglich.</p><?php endif; ?>
-                    <div class="flyer-image-grid">
+                    <legend>Einblicke in die Immobilie</legend>
+                    <div class="flyer-images-heading"><p>Erstes ausgewähltes Bild = Titelbild · bis zu drei Galeriebilder</p><span id="flyer-image-count" aria-live="polite"><?= min(count($images), 4) ?> / 4 ausgewählt</span></div>
+                    <div class="flyer-dropzone" id="flyer-dropzone">
+                        <i class="fa fa-images" aria-hidden="true"></i>
+                        <div><strong>Bilder hier ablegen</strong><span>oder Originaldateien vom Gerät auswählen · JPG, PNG, WebP</span></div>
+                        <label class="btn btn-outline btn-sm" for="flyer-image-upload">Dateien auswählen</label>
+                        <input id="flyer-image-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                    </div>
+                    <p class="flyer-image-note">Bilder werden nur in diesem Flyer verwendet und nicht in der Immobilie gespeichert oder verändert.</p>
+                    <?php if (!$images): ?><p class="flyer-image-empty" id="flyer-image-empty">Noch keine Bilder ausgewählt. Fügen Sie Originalbilder hinzu oder lassen Sie den Bildbereich leer.</p><?php endif; ?>
+                    <div class="flyer-image-grid" id="flyer-image-grid">
                     <?php foreach ($images as $i => $url): ?>
-                        <label class="flyer-image"><input type="checkbox" name="flyer-image" value="<?= $e($url) ?>" <?= $i < 4 ? 'checked' : '' ?>><img src="<?= $e($url) ?>" alt="Immobilienbild <?= $i + 1 ?>" loading="lazy"><span>Bild <?= $i + 1 ?></span></label>
+                        <article class="flyer-image-card" draggable="true">
+                            <label class="flyer-image">
+                                <input type="checkbox" name="flyer-image" value="<?= $e($url) ?>" <?= $i < 4 ? 'checked' : '' ?>>
+                                <img src="<?= $e($url) ?>" alt="Originalbild <?= $i + 1 ?>" loading="lazy">
+                                <span class="flyer-image-order">Bild <?= $i + 1 ?></span>
+                            </label>
+                            <div class="flyer-image-tools">
+                                <button type="button" data-photo-action="up" aria-label="Bild nach vorne verschieben" title="Nach vorne"><i class="fa fa-arrow-left" aria-hidden="true"></i></button>
+                                <button type="button" data-photo-action="down" aria-label="Bild nach hinten verschieben" title="Nach hinten"><i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+                                <button type="button" data-photo-action="remove" aria-label="Bild aus dem Flyer entfernen" title="Aus Flyer entfernen"><i class="fa fa-xmark" aria-hidden="true"></i></button>
+                            </div>
+                        </article>
                     <?php endforeach; ?>
                     </div>
                 </fieldset>
@@ -135,7 +152,9 @@ $activePage = 'flyer';
                 </div>
                 <label for="flyer-site">Webseite</label>
                 <input id="flyer-site" type="text" maxlength="80" value="<?= $e(preg_replace('~^https?://~', '', SITE_URL)) ?>">
-                <?php if ($propertyUrl): ?><p class="flyer-qr-note"><i class="fa fa-qrcode" aria-hidden="true"></i> QR-Code-Ziel: <a href="<?= $e($propertyUrl) ?>" target="_blank" rel="noopener noreferrer">Immobilienangebot öffnen <i class="fa fa-arrow-up-right-from-square" aria-hidden="true"></i></a></p><?php endif; ?>
+                <label for="flyer-qr-url">QR-Code-Ziel</label>
+                <input id="flyer-qr-url" type="url" maxlength="2048" placeholder="https://beispiel.de/expose" value="<?= $e($propertyUrl) ?>">
+                <p class="flyer-qr-note" id="flyer-qr-status" role="status"><?= $propertyUrl ? 'QR-Code führt zum ausgewählten Immobilienangebot.' : 'Ohne URL erscheint ein neutraler QR-Platzhalter.' ?></p>
                 <div class="flyer-editor-footer"><p>Änderungen gelten nur für diesen Flyer. Lange Texte werden bei Platzmangel gekürzt.</p><button class="btn btn-outline btn-sm" id="flyer-reset" type="button">Änderungen zurücksetzen</button></div>
             </section>
             <section class="flyer-preview" id="flyer-preview" aria-labelledby="preview-title">
@@ -152,7 +171,7 @@ $activePage = 'flyer';
                 <p class="flyer-help">Für A4 „Drucken / als PDF speichern“ wählen. Im Druckdialog können Sie auch „Als PDF speichern“ auswählen.</p>
             </section>
         </div>
-        <script id="flyer-config" type="application/json"><?= json_encode(['logo' => BASE . '/assets/expose-logo.png', 'qr' => $qrCode, 'propertyUrl' => $propertyUrl], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+        <script id="flyer-config" type="application/json"><?= json_encode(['logo' => BASE . '/assets/expose-logo.png', 'qr' => $qrCode, 'propertyUrl' => $propertyUrl, 'qrEndpoint' => BASE . '/admin/flyer-qr.php', 'csrfToken' => CSRF_TOKEN], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
         <script src="<?= BASE ?>/admin/flyer.js?v=<?= (int)filemtime(__DIR__ . '/flyer.js') ?>" defer></script>
         <?php else: ?>
         <div class="flyer-empty"><div class="flyer-empty-icon"><i class="fa fa-image" aria-hidden="true"></i></div><div><h2>Starten Sie mit einem Angebot.</h2><p>Wählen Sie oben eine Immobilie aus. Danach können Sie Bilder und Angaben bearbeiten, die Vorschau prüfen und Ihren Flyer herunterladen.</p><div class="flyer-empty-steps"><span>Immobilie auswählen</span><span>Flyer anpassen</span><span>Herunterladen oder drucken</span></div></div></div>

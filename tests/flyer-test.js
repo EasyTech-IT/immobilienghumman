@@ -6,54 +6,123 @@ const vm = require('vm');
 function element(value = '') {
     return {
         value, checked: false, disabled: false, hidden: true, textContent: '',
+        className: '', dataset: {}, files: [], children: [], parent: null,
         handlers: {},
-        addEventListener(event, callback) { this.handlers[event] = callback; }
+        classList: { add() {}, remove() {}, toggle() {} },
+        addEventListener(event, callback) { this.handlers[event] = callback; },
+        setAttribute() {},
+        append(...children) { children.forEach(child => { child.parent = this; this.children.push(child); }); },
+        appendChild(child) { child.parent = this; this.children.push(child); },
+        remove() {
+            this.removed = true;
+            if (this.parent) this.parent.children = this.parent.children.filter(child => child !== this);
+        },
+        closest(selector) {
+            let current = this;
+            while (current) {
+                if (selector === '.flyer-image-card' && current.className === 'flyer-image-card') return current;
+                current = current.parent;
+            }
+            return this.card || null;
+        },
+        querySelector(selector) {
+            const matches = child => selector.charAt(0) === '.'
+                ? child.className === selector.slice(1)
+                : child.tagName && child.tagName.toLowerCase() === selector;
+            const find = node => {
+                for (const child of node.children) {
+                    if (matches(child)) return child;
+                    const nested = find(child);
+                    if (nested) return nested;
+                }
+                return null;
+            };
+            if (selector.charAt(0) === '.') return find(this);
+            return null;
+        }
     };
 }
 
 async function main() {
     const ids = {};
-    for (const name of ['title', 'description', 'location', 'price', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site', 'error', 'download', 'print', 'format', 'status', 'image-count', 'reset']) {
+    for (const name of ['title', 'description', 'property-type', 'location', 'price', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site', 'qr-url', 'qr-status', 'error', 'download', 'print', 'format', 'status', 'image-count', 'reset', 'image-upload', 'dropzone']) {
         ids['flyer-' + name] = element();
     }
     ids['flyer-format'].value = 'status';
     ids['flyer-offer'].value = 'Kaufen';
     ids['flyer-property-status'].value = 'available';
-    ids['flyer-config'] = { textContent: JSON.stringify({ logo: '/logo.png', qr: '/qr.svg', propertyUrl: 'https://example.test/immobilie/test' }) };
+    ids['flyer-qr-url'].value = 'https://example.test/immobilie/test';
+    ids['flyer-config'] = { textContent: JSON.stringify({ logo: '/logo.png', qr: 'data:image/svg+xml;base64,PHN2Zy8+', propertyUrl: 'https://example.test/immobilie/test', qrEndpoint: '/admin/flyer-qr.php', csrfToken: 'test-token' }) };
     const drawnText = [];
-    const context2d = new Proxy({ measureText: text => ({ width: text.length * 10 }), fillText: text => drawnText.push(text) }, {
+    const context2d = new Proxy({
+        measureText: text => ({ width: text.length * 10 }),
+        createLinearGradient: () => ({ addColorStop() {} }),
+        fillText: text => drawnText.push(text)
+    }, {
         get(target, prop) { return prop in target ? target[prop] : () => {}; },
         set(target, prop, value) { target[prop] = value; return true; }
     });
     const canvas = ids['flyer-canvas'] = { getContext: () => context2d };
-    const images = Array.from({ length: 5 }, (_, i) => Object.assign(element('/image' + i), { checked: i < 4 }));
+    const images = Array.from({ length: 5 }, (_, i) => {
+        const input = Object.assign(element(i === 4 ? '/broken' : '/image' + i), { checked: i < 4 });
+        const card = element();
+        const image = Object.assign(element(), { alt: 'Originalbild ' + (i + 1) });
+        const order = element();
+        card.querySelector = selector => selector === 'img' ? image : selector === '.flyer-image-order' ? order : null;
+        input.card = card;
+        return input;
+    });
+    const photoGrid = Object.assign(element(), {
+        children: images.map(input => input.card),
+        querySelectorAll: () => images,
+        appendChild(child) {
+            if (child.parent) child.parent.children = child.parent.children.filter(item => item !== child);
+            child.parent = this;
+            this.children.push(child);
+        },
+        contains: () => false
+    });
+    images.forEach(input => { input.card.parent = photoGrid; });
+    ids['flyer-image-grid'] = photoGrid;
+    ids['flyer-image-empty'] = null;
     class Image {
         constructor() { this.width = 100; this.height = 100; }
         set src(url) { queueMicrotask(() => url === '/broken' ? this.onerror() : this.onload()); }
     }
     const document = {
         getElementById: id => ids[id],
-        querySelectorAll: () => images
+        querySelectorAll: () => images,
+        createElement: tag => Object.assign(element(), { tagName: tag.toUpperCase() })
     };
     let confirmReset = false;
-    const window = { print() {}, confirm: () => confirmReset };
+    const window = { print() {}, confirm: () => confirmReset, setTimeout, clearTimeout };
+    const requests = [];
+    const revokedUrls = [];
+    function TestURL(...args) { return new URL(...args); }
+    TestURL.createObjectURL = () => 'blob:flyer-test';
+    TestURL.revokeObjectURL = url => revokedUrls.push(url);
+    const fetch = async (endpoint, options) => {
+        requests.push({ endpoint, options });
+        return { ok: true, json: async () => ({ dataUri: 'data:image/svg+xml;base64,PHN2Zy8+' }) };
+    };
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'admin', 'flyer.js'), 'utf8'), {
-        document, Image, setTimeout, URL, window
+        document, Image, setTimeout, URL: TestURL, URLSearchParams, window, fetch
     });
     const flush = () => new Promise(resolve => setImmediate(resolve));
     await flush();
     assert.deepStrictEqual([canvas.width, canvas.height], [1080, 1920]);
     assert.strictEqual(ids['flyer-download'].disabled, false);
+    assert.ok(!drawnText.includes('Auf Anfrage'));
+    assert.ok(!drawnText.includes('Immobilienangebot'));
 
     images[4].checked = true;
     images[4].handlers.change();
     assert.strictEqual(images[4].checked, false);
-    assert.match(ids['flyer-error'].textContent, /höchstens vier/);
+    assert.match(ids['flyer-error'].textContent, /bis zu vier/);
 
     images[0].checked = false;
     images[0].handlers.change();
     assert.strictEqual(ids['flyer-image-count'].textContent, '3 / 4 ausgewählt');
-    images[4].value = '/broken';
     images[4].checked = true;
     images[4].handlers.change();
     await flush();
@@ -78,11 +147,13 @@ async function main() {
     ids['flyer-availability'].value = 'Sofort';
     ids['flyer-email'].value = 'info@example.test';
     ids['flyer-site'].value = 'example.test';
+    ids['flyer-property-type'].value = 'Einfamilienhaus';
+    ids['flyer-price'].value = '450.000 €';
     drawnText.length = 0;
     ids['flyer-features'].handlers.input();
     await flush();
     assert.strictEqual(ids['flyer-download'].disabled, false);
-    for (const text of ['Sechs', '1998', 'Sofort', 'info@example.test', 'example.test', 'Exposé ansehen']) {
+    for (const text of ['Sechs', '1998', 'Sofort', 'info@example.test', 'example.test', 'Exposé ansehen', '450.000 €', 'Interesse an diesem Haus?']) {
         assert.ok(drawnText.includes(text), text + ' fehlt im Flyer');
     }
 
@@ -106,20 +177,46 @@ async function main() {
     ids['flyer-title'].value = 'Geändert';
     ids['flyer-reset'].handlers.click();
     assert.strictEqual(ids['flyer-title'].value, 'Geändert');
+    const initialCards = photoGrid.children.slice();
+    ids['flyer-image-upload'].files = [{ name: 'uploaded.jpg', type: 'image/jpeg', size: 1024 }];
+    ids['flyer-image-upload'].handlers.change();
+    await flush();
+    const localCard = photoGrid.children.find(card => !initialCards.includes(card));
+    assert.ok(localCard);
+    assert.strictEqual(photoGrid.children.length, 6);
     confirmReset = true;
     ids['flyer-reset'].handlers.click();
     await flush();
     assert.strictEqual(ids['flyer-title'].value, '');
     assert.strictEqual(ids['flyer-image-count'].textContent, '4 / 4 ausgewählt');
     assert.strictEqual(ids['flyer-status'].textContent, 'Aktuell · Änderungen werden direkt angezeigt');
+    assert.strictEqual(localCard.removed, true);
+    assert.strictEqual(photoGrid.children.length, 5);
+    assert.deepStrictEqual(revokedUrls, ['blob:flyer-test']);
 
-    ids['flyer-config'].textContent = JSON.stringify({ logo: '/logo.png', qr: '', propertyUrl: '' });
+    ids['flyer-qr-url'].value = 'https://example.test/neues-expose';
+    ids['flyer-qr-url'].handlers.input();
+    await new Promise(resolve => setTimeout(resolve, 400));
+    await flush();
+    assert.strictEqual(requests.length, 1);
+    assert.match(requests[0].options.body.toString(), /csrf_token=test-token/);
+    assert.strictEqual(ids['flyer-download'].disabled, false);
+
+    ids['flyer-qr-url'].value = '';
+    ids['flyer-qr-url'].handlers.input();
+    await new Promise(resolve => setTimeout(resolve, 400));
+    await flush();
+    assert.strictEqual(ids['flyer-qr-status'].textContent, 'Keine URL – der Flyer erhält einen neutralen Platzhalter.');
+    assert.ok(drawnText.includes('QR-Code'));
+    assert.strictEqual(ids['flyer-download'].disabled, false);
+
+    ids['flyer-config'].textContent = JSON.stringify({ logo: '/logo.png', qr: '', propertyUrl: '', qrEndpoint: '/admin/flyer-qr.php', csrfToken: 'test-token' });
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'admin', 'flyer.js'), 'utf8'), {
-        document, Image, setTimeout, URL, window
+        document, Image, setTimeout, URL: TestURL, URLSearchParams, window, fetch
     });
     await flush();
-    assert.strictEqual(ids['flyer-download'].disabled, true);
-    assert.match(ids['flyer-error'].textContent, /öffentliche Link/);
+    assert.strictEqual(ids['flyer-download'].disabled, false);
+    assert.strictEqual(ids['flyer-qr-status'].textContent, 'Keine URL – der Flyer erhält einen neutralen Platzhalter.');
     console.log('Flyer tests passed.');
 }
 

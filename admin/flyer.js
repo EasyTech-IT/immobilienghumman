@@ -10,20 +10,39 @@
     const status = document.getElementById('flyer-status');
     const imageCount = document.getElementById('flyer-image-count');
     const reset = document.getElementById('flyer-reset');
-    const fields = ['title', 'description', 'location', 'price', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site'];
+    const photoGrid = document.getElementById('flyer-image-grid');
+    const uploadInput = document.getElementById('flyer-image-upload');
+    const dropzone = document.getElementById('flyer-dropzone');
+    const qrStatus = document.getElementById('flyer-qr-status');
+    const fields = ['title', 'description', 'property-type', 'location', 'price', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site', 'qr-url'];
     const inputs = Object.fromEntries(fields.map(name => [name, document.getElementById('flyer-' + name)]));
-    const pictures = [...document.querySelectorAll('input[name="flyer-image"]')];
     const initialValues = Object.fromEntries(fields.map(name => [name, inputs[name].value]));
-    const initialPictures = pictures.map(input => input.checked);
+    const photoItems = [...photoGrid.querySelectorAll('input[name="flyer-image"]')].map((input, index) => ({
+        id: 'property-' + index,
+        input,
+        card: input.closest('.flyer-image-card'),
+        src: input.value,
+        name: input.closest('.flyer-image-card').querySelector('img').alt.replace(/^Originalbild\s*/, ''),
+        checked: input.checked,
+        initialChecked: input.checked,
+        isLocal: false
+    }));
+    const initialPhotoItems = photoItems.slice();
     const cache = new Map();
     let revision = 0;
     let ready = false;
+    let photoSequence = photoItems.length;
+    let draggedPhotoId = '';
+    let qrSource = config.qr || '';
+    let qrSourceUrl = inputs['qr-url'].value.trim();
+    let qrRevision = 0;
+    let qrTimer = 0;
 
     function loadImage(url) {
         if (!cache.has(url)) {
             const promise = new Promise((resolve, reject) => {
                 const image = new Image();
-                image.crossOrigin = 'anonymous';
+                if (/^https?:/i.test(url) || url.charAt(0) === '/') image.crossOrigin = 'anonymous';
                 image.onload = () => resolve(image);
                 image.onerror = () => reject(new Error('Ein ausgewähltes Bild konnte nicht geladen werden. Bitte wählen Sie ein anderes Bild oder prüfen Sie die Verbindung.'));
                 image.src = url;
@@ -32,6 +51,211 @@
             promise.catch(() => cache.delete(url));
         }
         return cache.get(url);
+    }
+
+    function selectedPhotos() {
+        return photoItems.filter(item => item.input.checked);
+    }
+
+    function updateImageCount() {
+        const selected = selectedPhotos();
+        imageCount.textContent = selected.length + ' / 4 ausgewählt';
+        photoItems.forEach((item, index) => {
+            const position = selected.indexOf(item);
+            const label = item.card.querySelector('.flyer-image-order');
+            label.textContent = item.input.checked
+                ? (position === 0 ? 'Hauptbild' : 'Galeriebild ' + position)
+                : 'Nicht ausgewählt';
+            item.card.dataset.photoIndex = String(index);
+            item.card.classList.toggle('is-selected', item.input.checked);
+        });
+        const empty = document.getElementById('flyer-image-empty');
+        if (empty) empty.hidden = photoItems.length > 0;
+    }
+
+    function movePhoto(item, offset) {
+        const from = photoItems.indexOf(item);
+        const to = from + offset;
+        if (to < 0 || to >= photoItems.length) return;
+        photoItems.splice(to, 0, ...photoItems.splice(from, 1));
+        photoItems.forEach(photo => photoGrid.appendChild(photo.card));
+        updateImageCount();
+        render();
+    }
+
+    function removePhoto(item) {
+        photoItems.splice(photoItems.indexOf(item), 1);
+        if (item.isLocal) {
+            cache.delete(item.src);
+            URL.revokeObjectURL(item.src);
+        }
+        item.card.remove();
+        updateImageCount();
+        render();
+    }
+
+    function addPhoto(file) {
+        if (!file.type || !/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+            error.textContent = 'Bitte fügen Sie nur JPG-, PNG- oder WebP-Bilder hinzu.';
+            error.hidden = false;
+            return;
+        }
+        if (file.size > 15 * 1024 * 1024) {
+            error.textContent = '„' + file.name + '“ ist größer als 15 MB. Bitte wählen Sie eine kleinere Bilddatei.';
+            error.hidden = false;
+            return;
+        }
+
+        const src = URL.createObjectURL(file);
+        const card = document.createElement('article');
+        card.className = 'flyer-image-card';
+        card.draggable = true;
+        const label = document.createElement('label');
+        label.className = 'flyer-image';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.name = 'flyer-image';
+        input.value = src;
+        input.checked = selectedPhotos().length < 4;
+        const image = document.createElement('img');
+        image.src = src;
+        image.alt = 'Originalbild ' + file.name;
+        image.loading = 'lazy';
+        const order = document.createElement('span');
+        order.className = 'flyer-image-order';
+        label.append(input, image, order);
+        const tools = document.createElement('div');
+        tools.className = 'flyer-image-tools';
+        [
+            ['up', 'Bild nach vorne verschieben', 'fa-arrow-left'],
+            ['down', 'Bild nach hinten verschieben', 'fa-arrow-right'],
+            ['remove', 'Bild aus dem Flyer entfernen', 'fa-xmark']
+        ].forEach(([action, title, iconName]) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.photoAction = action;
+            button.setAttribute('aria-label', title);
+            button.title = title;
+            const iconElement = document.createElement('i');
+            iconElement.className = 'fa ' + iconName;
+            iconElement.setAttribute('aria-hidden', 'true');
+            button.appendChild(iconElement);
+            tools.appendChild(button);
+        });
+        card.append(label, tools);
+        const item = { id: 'local-' + photoSequence++, input, card, src, name: file.name, checked: input.checked, initialChecked: false, isLocal: true };
+        photoItems.push(item);
+        wirePhotoItem(item);
+        photoGrid.appendChild(card);
+        updateImageCount();
+        render();
+    }
+
+    function wirePhotoItem(item) {
+        item.input.addEventListener('change', () => {
+            if (item.input.checked && selectedPhotos().length > 4) {
+                item.input.checked = false;
+                error.textContent = 'Ein Flyer kann bis zu vier Bilder enthalten.';
+                error.hidden = false;
+                return;
+            }
+            item.checked = item.input.checked;
+            updateImageCount();
+            render();
+        });
+        item.card.addEventListener('click', event => {
+            const button = event.target.closest('button[data-photo-action]');
+            if (!button) return;
+            event.preventDefault();
+            if (button.dataset.photoAction === 'up') movePhoto(item, -1);
+            if (button.dataset.photoAction === 'down') movePhoto(item, 1);
+            if (button.dataset.photoAction === 'remove') removePhoto(item);
+        });
+        item.card.addEventListener('dragstart', event => {
+            if (event.target.closest('button')) return;
+            draggedPhotoId = item.id;
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', item.id);
+            item.card.classList.add('is-dragging');
+        });
+        item.card.addEventListener('dragend', () => {
+            draggedPhotoId = '';
+            item.card.classList.remove('is-dragging');
+        });
+        item.card.addEventListener('dragover', event => {
+            if (draggedPhotoId) event.preventDefault();
+        });
+        item.card.addEventListener('drop', event => {
+            const id = event.dataTransfer.getData('text/plain');
+            if (!id || id === item.id) return;
+            event.preventDefault();
+            const dragged = photoItems.find(photo => photo.id === id);
+            if (!dragged) return;
+            const targetIndex = photoItems.indexOf(item);
+            photoItems.splice(photoItems.indexOf(dragged), 1);
+            photoItems.splice(targetIndex, 0, dragged);
+            photoItems.forEach(photo => photoGrid.appendChild(photo.card));
+            updateImageCount();
+            render();
+        });
+    }
+
+    function addFiles(fileList) {
+        const files = [...fileList];
+        files.forEach(addPhoto);
+        if (uploadInput) uploadInput.value = '';
+    }
+
+    function validQrUrl(value) {
+        try {
+            const url = new URL(value);
+            return ['http:', 'https:'].includes(url.protocol) && Boolean(url.hostname);
+        } catch {
+            return false;
+        }
+    }
+
+    async function updateQr() {
+        const current = ++qrRevision;
+        const value = inputs['qr-url'].value.trim();
+        qrSource = '';
+        qrSourceUrl = value;
+        if (!value) {
+            qrStatus.textContent = 'Keine URL – der Flyer erhält einen neutralen Platzhalter.';
+            render();
+            return;
+        }
+        if (!validQrUrl(value)) {
+            qrStatus.textContent = 'Bitte geben Sie eine gültige HTTP- oder HTTPS-Adresse ein.';
+            render();
+            return;
+        }
+        if (value === config.propertyUrl && config.qr) {
+            qrSource = config.qr;
+            qrStatus.textContent = 'QR-Code führt zum ausgewählten Immobilienangebot.';
+            render();
+            return;
+        }
+
+        qrStatus.textContent = 'QR-Code wird erstellt …';
+        render();
+        try {
+            const response = await fetch(config.qrEndpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                body: new URLSearchParams({ url: value, csrf_token: config.csrfToken })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Der QR-Code konnte nicht erstellt werden.');
+            if (current !== qrRevision) return;
+            qrSource = result.dataUri;
+            qrStatus.textContent = 'QR-Code erstellt für ' + value;
+            render();
+        } catch (err) {
+            if (current !== qrRevision) return;
+            qrStatus.textContent = err.message;
+            render();
+        }
     }
 
     function rounded(x, y, w, h, r) {
@@ -70,8 +294,8 @@
 
     function contactLines(text, x, y, width, maxLines, label, isA4) {
         const value = text.trim();
-        const maxSize = isA4 ? 20 : 24;
-        const lineHeight = isA4 ? 19 : 23;
+        const maxSize = isA4 ? 20 : 28;
+        const lineHeight = isA4 ? 19 : 29;
         for (let size = maxSize; size >= 16; size--) {
             ctx.font = `600 ${size}px Montserrat, sans-serif`;
             if (ctx.measureText(value).width <= width) {
@@ -111,23 +335,23 @@
         throw new Error(label + ' ist zu lang für den Flyer. Bitte kürzen Sie die Angabe.');
     }
 
-    function icon(type, x, y) {
+    function icon(type, x, y, color) {
         ctx.save();
-        ctx.strokeStyle = type === 'whatsapp' || type === 'check' ? '#238251' : '#103558';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = color || (type === 'whatsapp' || type === 'check' ? '#38a852' : '#12345b');
+        ctx.lineWidth = 2.8;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.beginPath();
-        if (type === 'location') {
+        if (type === 'area') {
+            ctx.rect(x + 3, y + 3, 20, 20);
+            ctx.moveTo(x + 7, y + 19); ctx.lineTo(x + 19, y + 7);
+        } else if (type === 'location') {
             ctx.arc(x + 12, y + 10, 8, Math.PI, 0);
             ctx.lineTo(x + 12, y + 26);
             ctx.lineTo(x + 4, y + 10);
             ctx.moveTo(x + 12, y + 10);
             ctx.arc(x + 12, y + 10, 2, 0, Math.PI * 2);
-        } else if (type === 'area') {
-            ctx.rect(x + 3, y + 3, 20, 20);
-            ctx.moveTo(x + 7, y + 19); ctx.lineTo(x + 19, y + 7);
-        } else if (type === 'bedrooms') {
+        } else if (type === 'bedrooms' || type === 'rooms') {
             ctx.moveTo(x + 3, y + 22); ctx.lineTo(x + 3, y + 7);
             ctx.lineTo(x + 20, y + 7); ctx.lineTo(x + 23, y + 12);
             ctx.lineTo(x + 23, y + 22); ctx.moveTo(x + 3, y + 17); ctx.lineTo(x + 23, y + 17);
@@ -142,10 +366,6 @@
             ctx.moveTo(x + 13, y + 18); ctx.quadraticCurveTo(x - 1, y + 14, x + 8, y + 7);
             ctx.quadraticCurveTo(x + 13, y - 2, x + 19, y + 7);
             ctx.quadraticCurveTo(x + 27, y + 14, x + 13, y + 18);
-        } else if (type === 'rooms') {
-            ctx.rect(x + 3, y + 3, 20, 20);
-            ctx.moveTo(x + 13, y + 3); ctx.lineTo(x + 13, y + 12);
-            ctx.lineTo(x + 23, y + 12); ctx.moveTo(x + 3, y + 16); ctx.lineTo(x + 13, y + 16);
         } else if (type === 'year' || type === 'availability') {
             ctx.roundRect(x + 3, y + 5, 20, 18, 2);
             ctx.moveTo(x + 3, y + 10); ctx.lineTo(x + 23, y + 10);
@@ -170,9 +390,80 @@
             ctx.arc(x + 13, y + 13, 10, 0, Math.PI * 2);
             ctx.moveTo(x + 8, y + 13); ctx.lineTo(x + 11, y + 16); ctx.lineTo(x + 18, y + 9);
         } else {
-            ctx.rect(x + 5, y + 2, 15, 23);
-            ctx.moveTo(x + 16, y + 14); ctx.lineTo(x + 16, y + 14);
+            ctx.rect(x + 4, y + 5, 18, 17);
+            ctx.moveTo(x + 8, y + 10); ctx.lineTo(x + 18, y + 10);
+            ctx.moveTo(x + 8, y + 15); ctx.lineTo(x + 18, y + 15);
         }
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawCheckBadge(x, y, size) {
+        ctx.save();
+        ctx.strokeStyle = '#38a852';
+        ctx.lineWidth = Math.max(1.7, size * .1);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + size * .27, y + size * .52);
+        ctx.lineTo(x + size * .44, y + size * .68);
+        ctx.lineTo(x + size * .75, y + size * .34);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function wrappedText(text, x, y, width, lineHeight, maxLines) {
+        const output = [];
+        let line = '';
+        for (const char of text.trim()) {
+            if (line && ctx.measureText(line + char).width > width) {
+                const breakAt = line.lastIndexOf(' ');
+                if (breakAt > 0) {
+                    output.push(line.slice(0, breakAt));
+                    line = line.slice(breakAt + 1) + char;
+                } else {
+                    output.push(line);
+                    line = char;
+                }
+            } else {
+                line += char;
+            }
+        }
+        if (line) output.push(line);
+        const visible = output.slice(0, maxLines);
+        if (output.length > maxLines) {
+            let last = visible[maxLines - 1].replace(/\s+$/, '');
+            while (last && ctx.measureText(last + '…').width > width) last = last.slice(0, -1);
+            visible[maxLines - 1] = last + '…';
+        }
+        visible.forEach((value, index) => ctx.fillText(value, x, y + index * lineHeight));
+    }
+
+    function interestHeading(type) {
+        const value = type.toLocaleLowerCase('de-DE');
+        if (/grundst(ü|u)ck/.test(value)) return 'Interesse an diesem Grundstück?';
+        if (/wohnung|apartment/.test(value)) return 'Interesse an dieser Wohnung?';
+        if (/haus|doppelhaushälfte/.test(value)) return 'Interesse an diesem Haus?';
+        return 'Interesse an dieser Immobilie?';
+    }
+
+    function drawArrow(x, y, width) {
+        ctx.save();
+        ctx.strokeStyle = '#2877d5';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y + 22);
+        ctx.bezierCurveTo(x + width * .35, y + 2, x + width * .62, y + 5, x + width, y + 8);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + width - 12, y - 1);
+        ctx.lineTo(x + width, y + 8);
+        ctx.lineTo(x + width - 12, y + 17);
         ctx.stroke();
         ctx.restore();
     }
@@ -184,16 +475,18 @@
         print.disabled = true;
         status.textContent = 'Vorschau wird aktualisiert …';
         error.hidden = true;
-        const chosen = pictures.filter(input => input.checked).map(input => input.value);
+        const chosen = selectedPhotos().map(item => item.src);
         try {
-            if (!config.qr || !config.propertyUrl) {
-                throw new Error('Der QR-Code kann nicht erstellt werden, weil der öffentliche Link zur Immobilie fehlt.');
-            }
             if (inputs.features.value.split(/\r?\n/).filter(s => s.trim()).length > 6) {
                 throw new Error('Bitte geben Sie höchstens sechs Ausstattungsmerkmale ein.');
             }
+            const currentQr = inputs['qr-url'].value.trim() === qrSourceUrl ? qrSource : '';
             const [loaded] = await Promise.all([
-                Promise.all([loadImage(config.logo), loadImage(config.qr), ...chosen.map(loadImage)]),
+                Promise.all([
+                    loadImage(config.logo),
+                    currentQr ? loadImage(currentQr) : Promise.resolve(null),
+                    ...chosen.map(loadImage)
+                ]),
                 document.fonts ? Promise.all([
                     document.fonts.load('700 24px Montserrat'),
                     document.fonts.load('500 20px Montserrat')
@@ -206,130 +499,256 @@
             const scale = canvas.width / 1080;
             ctx.scale(scale, scale);
             const h = canvas.height / scale;
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1080, h);
             const logo = loaded[0];
-            ctx.drawImage(logo, 55, 14, 135, 135 * logo.height / logo.width);
-            ctx.textAlign = 'right'; ctx.fillStyle = '#526d82'; ctx.font = '600 20px Montserrat, sans-serif';
-            ctx.fillText('IMMOBILIEN · EXPOSÉ', 1025, 65); ctx.textAlign = 'left';
-            ctx.fillStyle = '#dce7ee'; ctx.fillRect(55, 105, 970, 2);
-
+            const photos = loaded.slice(2);
+            const title = inputs.title.value.trim();
             const propertyStatus = inputs['property-status'].value;
             const statusLabels = { reserved: 'RESERVIERT', sold: 'VERKAUFT', rented: 'VERMIETET', inactive: 'NICHT VERFÜGBAR' };
             const offerLabel = inputs.offer.value === 'Mieten' ? 'ZU VERMIETEN' : (inputs.offer.value === 'Kaufen' ? 'ZU VERKAUFEN' : '');
             const badge = propertyStatus === 'available' ? offerLabel : statusLabels[propertyStatus];
-            if (badge) {
-                const unavailable = propertyStatus !== 'available' && propertyStatus !== 'inactive';
-                ctx.fillStyle = unavailable ? '#faeded' : (propertyStatus === 'inactive' ? '#edf3f6' : '#e9f4ed');
-                rounded(55, 125, 205, 34, 8); ctx.fill();
-                ctx.fillStyle = unavailable ? '#a23535' : (propertyStatus === 'inactive' ? '#526d82' : '#237348');
-                ctx.font = '700 17px Montserrat, sans-serif';
-                ctx.fillText(badge, 68, 148);
-            }
-            ctx.fillStyle = '#103558'; ctx.font = '700 42px Montserrat, sans-serif';
-            lines(inputs.title.value || 'Immobilienangebot', 55, 195, 610, 46, 3);
-            ctx.fillStyle = '#61788a'; ctx.font = '600 17px Montserrat, sans-serif';
-            ctx.fillText('PREIS', 730, 165);
-            ctx.fillStyle = '#103558'; ctx.font = '700 34px Montserrat, sans-serif';
-            lines(inputs.price.value || 'Auf Anfrage', 730, 205, 295, 40, 2);
-
-            const photos = loaded.slice(2);
+            const propertyType = inputs['property-type'].value.trim();
+            const location = inputs.location.value.trim();
+            const description = inputs.description.value.trim();
+            const price = inputs.price.value.trim();
+            const features = inputs.features.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            const extraDetails = [
+                inputs.bedrooms.value.trim() ? inputs.bedrooms.value.trim() + ' Schlafzimmer' : '',
+                inputs.bathrooms.value.trim() ? inputs.bathrooms.value.trim() + ' Badezimmer' : '',
+                inputs.plot.value.trim() ? inputs.plot.value.trim() + ' m² Grundstück' : ''
+            ].filter(Boolean);
             const facts = [
                 ['area', inputs.area.value.trim(), 'Wohnfläche', ' m²'],
                 ['rooms', inputs.rooms.value.trim(), 'Zimmer', ''],
-                ['bedrooms', inputs.bedrooms.value.trim(), 'Schlafzimmer', ''],
-                ['bathrooms', inputs.bathrooms.value.trim(), 'Badezimmer', ''],
-                ['plot', inputs.plot.value.trim(), 'Grundstück', ' m²'],
-                ['year', inputs.year.value.trim(), 'Baujahr', ''],
-                ['availability', propertyStatus === 'available' ? inputs.availability.value.trim() : '', 'Verfügbarkeit', '']
+                ['availability', propertyStatus === 'available' ? inputs.availability.value.trim() : '', 'Verfügbarkeit', ''],
+                ['year', inputs.year.value.trim(), 'Baujahr', '']
             ].filter(fact => fact[1]);
-            const factColumns = isA4 ? 4 : 3;
-            const factHeight = Math.ceil(facts.length / factColumns) * 85;
-            const photoY = 315;
-            const photoZone = (isA4 ? 515 : 815) + 170 - factHeight;
-            const gallery = photos.slice(1);
-            const galleryH = gallery.length ? (isA4 ? 145 : 215) : 0;
-            const photoH = photoZone - (gallery.length ? galleryH + 14 : 0);
-            ctx.save(); rounded(55, photoY, 970, photoH, 14); ctx.clip();
-            ctx.fillStyle = '#edf3f6'; ctx.fillRect(55, photoY, 970, photoH);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 1080, h);
+            ctx.fillStyle = '#12345b';
+            ctx.fillRect(0, 0, 1080, 8);
+            ctx.drawImage(logo, 55, 18, 104, 104 * logo.height / logo.width);
+            ctx.fillStyle = '#12345b';
+            ctx.font = '700 20px Montserrat, sans-serif';
+            ctx.fillText('Ghumman Immobilien', 178, 57);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#506b83';
+            ctx.font = '600 15px Montserrat, sans-serif';
+            ctx.fillText('EXPOSÉ', 1025, 59);
+            ctx.textAlign = 'left';
+
+            const photoY = 126;
+            const photoH = isA4 ? 422 : 600;
+            ctx.save();
+            rounded(55, photoY, 970, photoH, 14);
+            ctx.clip();
+            ctx.fillStyle = '#eaf1f6';
+            ctx.fillRect(55, photoY, 970, photoH);
             if (photos.length) {
                 imageCover(photos[0], 55, photoY, 970, photoH);
-            } else {
-                ctx.fillStyle = '#526d82'; ctx.textAlign = 'center';
-                ctx.font = '600 24px Montserrat, sans-serif';
-                ctx.fillText('Kein Bild ausgewählt', 540, photoY + photoH / 2);
-                ctx.textAlign = 'left';
+            }
+            const overlay = ctx.createLinearGradient(55, photoY, 780, photoY);
+            overlay.addColorStop(0, 'rgba(11, 34, 60, .82)');
+            overlay.addColorStop(.58, 'rgba(11, 34, 60, .55)');
+            overlay.addColorStop(1, 'rgba(11, 34, 60, 0)');
+            ctx.fillStyle = overlay;
+            ctx.fillRect(55, photoY, 970, photoH);
+            if (badge) {
+                ctx.fillStyle = '#ffffff';
+                rounded(82, photoY + 34, Math.min(230, ctx.measureText(badge).width + 34), 34, 17);
+                ctx.fill();
+                ctx.fillStyle = propertyStatus === 'sold' || propertyStatus === 'reserved' || propertyStatus === 'rented' ? '#a13a3a' : '#12345b';
+                ctx.font = `700 ${isA4 ? 14 : 17}px Montserrat, sans-serif`;
+                ctx.fillText(badge, 99, photoY + 56);
+            }
+            if (propertyType) {
+                ctx.fillStyle = '#dce8f1';
+                ctx.font = `600 ${isA4 ? 15 : 18}px Montserrat, sans-serif`;
+                ctx.fillText(propertyType.toLocaleUpperCase('de-DE'), 82, photoY + 101);
+            }
+            if (title) {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `700 ${isA4 ? 35 : 44}px Montserrat, sans-serif`;
+                lines(title, 82, photoY + 157, 630, isA4 ? 42 : 53, 3);
+            }
+            if (location) {
+                ctx.fillStyle = '#e2edf5';
+                ctx.font = `500 ${isA4 ? 18 : 25}px Montserrat, sans-serif`;
+                lines(location, 82, photoY + photoH - 81, 570, isA4 ? 24 : 32, 2);
+            }
+            if (price) {
+                const priceWidth = 290;
+                ctx.fillStyle = 'rgba(255,255,255,.96)';
+                rounded(735, photoY + photoH - 88, priceWidth, 58, 8);
+                ctx.fill();
+                ctx.fillStyle = '#506b83';
+                ctx.font = `600 ${isA4 ? 12 : 16}px Montserrat, sans-serif`;
+                const priceLabel = inputs.offer.value === 'Mieten' ? 'MIETPREIS' : inputs.offer.value === 'Kaufen' ? 'KAUFPREIS' : 'PREIS';
+                ctx.fillText(priceLabel, 753, photoY + photoH - 63);
+                ctx.fillStyle = '#12345b';
+                ctx.font = `700 ${isA4 ? 21 : 30}px Montserrat, sans-serif`;
+                lines(price, 753, photoY + photoH - 42, 250, 28, 1);
             }
             ctx.restore();
-            gallery.forEach((photo, i) => {
-                const width = (970 - 14 * (gallery.length - 1)) / gallery.length;
-                const x = 55 + i * (width + 14);
-                ctx.save(); rounded(x, photoY + photoH + 14, width, galleryH, 10); ctx.clip();
-                imageCover(photo, x, photoY + photoH + 14, width, galleryH); ctx.restore();
-            });
-            const factY = photoY + photoZone + 20;
-            if (facts.length) { ctx.fillStyle = '#f1f6f9'; rounded(55, factY, 970, factHeight, 12); ctx.fill(); }
+
+            const factY = photoY + photoH + 20;
+            const factHeight = 86;
+            if (facts.length) {
+                ctx.fillStyle = '#f0f5f9';
+                rounded(55, factY, 970, factHeight, 10);
+                ctx.fill();
+            }
             facts.forEach((fact, i) => {
-                const width = 970 / factColumns;
-                const x = 55 + (i % factColumns) * width, y = factY + Math.floor(i / factColumns) * 85;
-                icon(fact[0], x + 15, y + 24);
-                ctx.fillStyle = '#103558'; ctx.font = `700 ${isA4 ? 20 : 25}px Montserrat, sans-serif`;
-                lines(fact[1] + fact[3], x + 52, y + 35, width - 65, 26, 1);
-                ctx.fillStyle = '#526d82'; ctx.font = `500 ${isA4 ? 16 : 20}px Montserrat, sans-serif`;
-                ctx.fillText(fact[2], x + 52, y + 59);
+                const width = 970 / 4;
+                const x = 55 + (970 - facts.length * width) / 2 + i * width;
+                icon(fact[0], x + 18, factY + 24);
+                ctx.fillStyle = '#12345b';
+                ctx.font = `700 ${isA4 ? 19 : 28}px Montserrat, sans-serif`;
+                lines(fact[1] + fact[3], x + 55, factY + 38, width - 68, 26, 1);
+                ctx.fillStyle = '#506b83';
+                ctx.font = `500 ${isA4 ? 14 : 20}px Montserrat, sans-serif`;
+                ctx.fillText(fact[2], x + 55, factY + 62);
             });
-            const detailsY = factY + factHeight + 28;
-            ctx.fillStyle = '#103558'; ctx.font = `700 ${isA4 ? 25 : 30}px Montserrat, sans-serif`;
-            ctx.fillText('Lage', 55, detailsY + 24);
-            ctx.fillStyle = '#31516d'; ctx.font = `600 ${isA4 ? 21 : 26}px Montserrat, sans-serif`;
-            let detailY = detailsY + 55;
-            if (inputs.location.value.trim()) detailY += lines(inputs.location.value, 55, detailY, 490, isA4 ? 24 : 30, 1);
-            ctx.font = `${isA4 ? 19 : 24}px Montserrat, sans-serif`;
-            if (inputs.description.value.trim()) detailY += lines(inputs.description.value, 55, detailY, 490, isA4 ? 23 : 28, 2);
-            const features = inputs.features.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+            const gallery = photos.slice(1, 4);
+            const galleryTitleY = factY + factHeight + 26;
+            const galleryY = galleryTitleY + 20;
+            const galleryH = isA4 ? 124 : 170;
+            if (gallery.length) {
+                ctx.fillStyle = '#12345b';
+                ctx.font = `700 ${isA4 ? 21 : 29}px Montserrat, sans-serif`;
+                ctx.fillText('Einblicke in die Immobilie', 55, galleryTitleY);
+                gallery.forEach((photo, i) => {
+                    const width = (970 - 12 * (gallery.length - 1)) / gallery.length;
+                    const x = 55 + i * (width + 12);
+                    ctx.save();
+                    rounded(x, galleryY, width, galleryH, 9);
+                    ctx.clip();
+                    imageCover(photo, x, galleryY, width, galleryH);
+                    ctx.restore();
+                });
+            }
+            const detailsY = gallery.length ? galleryY + galleryH + 31 : galleryTitleY;
+            const footerY = h - 88;
+            const detailHeight = Math.max(300, footerY - detailsY - 18);
+            ctx.fillStyle = '#12345b';
+            ctx.font = `700 ${isA4 ? 23 : 32}px Montserrat, sans-serif`;
+            ctx.fillText('Lage & Objekt', 55, detailsY + 24);
+            let detailY = detailsY + 56;
+            ctx.fillStyle = '#264965';
+            ctx.font = `600 ${isA4 ? 17 : 24}px Montserrat, sans-serif`;
+            if (location) {
+                wrappedText(location, 55, detailY, 485, isA4 ? 23 : 28, 2);
+                detailY += isA4 ? 52 : 62;
+            }
+            if (extraDetails.length) {
+                ctx.fillStyle = '#506b83';
+                ctx.font = `500 ${isA4 ? 15 : 22}px Montserrat, sans-serif`;
+                wrappedText(extraDetails.join('  ·  '), 55, detailY, 485, isA4 ? 21 : 25, 2);
+                detailY += isA4 ? 45 : 52;
+            }
+            if (description) {
+                ctx.fillStyle = '#264965';
+                ctx.font = `${isA4 ? 16 : 22}px Montserrat, sans-serif`;
+                wrappedText(description, 55, detailY, 485, isA4 ? 22 : 31, 3);
+                detailY += isA4 ? 76 : 102;
+            }
             if (features.length) {
-                ctx.fillStyle = '#103558'; ctx.font = `700 ${isA4 ? 23 : 28}px Montserrat, sans-serif`;
-                ctx.fillText('Ausstattung', 55, detailY + 18); detailY += isA4 ? 39 : 44;
+                detailY += 7;
+                ctx.fillStyle = '#12345b';
+                ctx.font = `700 ${isA4 ? 19 : 27}px Montserrat, sans-serif`;
+                ctx.fillText('Objekt-Highlights', 55, detailY + 18);
+                detailY += isA4 ? 42 : 48;
                 features.forEach(feature => {
-                    icon('check', 55, detailY - 19);
-                    ctx.fillStyle = '#31516d'; ctx.font = `${isA4 ? 19 : 24}px Montserrat, sans-serif`;
-                    lines(feature, 90, detailY, 455, 28, 1); detailY += isA4 ? 29 : 34;
+                    const rowHeight = isA4 ? 29 : 34;
+                    drawCheckBadge(55, detailY - 19, 18);
+                    ctx.fillStyle = '#264965';
+                    ctx.font = `${isA4 ? 15 : 22}px Montserrat, sans-serif`;
+                    wrappedText(feature, 91, detailY, 440, rowHeight, 1);
+                    detailY += rowHeight;
                 });
             }
 
+            const contactX = 595;
             const contactY = detailsY;
-            ctx.fillStyle = '#f1f6f9'; rounded(575, contactY, 450, isA4 ? 320 : 355, 14); ctx.fill();
-            ctx.fillStyle = '#103558'; ctx.font = `700 ${isA4 ? 25 : 30}px Montserrat, sans-serif`;
-            ctx.fillText('Kontakt', 595, contactY + 32);
+            const contactW = 430;
+            const contactH = Math.min(detailHeight, isA4 ? 366 : 430);
+            ctx.fillStyle = '#eff5f9';
+            rounded(contactX, contactY, contactW, contactH, 12);
+            ctx.fill();
+            ctx.fillStyle = '#12345b';
+            ctx.font = `700 ${isA4 ? 21 : 30}px Montserrat, sans-serif`;
+            lines(interestHeading(propertyType), contactX + 22, contactY + 37, contactW - 44, isA4 ? 27 : 32, 2);
+            ctx.fillStyle = '#506b83';
+            ctx.font = `500 ${isA4 ? 13 : 19}px Montserrat, sans-serif`;
+            ctx.fillText('Wir freuen uns auf Ihre Nachricht.', contactX + 22, contactY + 72);
             const contacts = [
-                ['whatsapp', 'WhatsApp', inputs.whatsapp.value, 2, isA4 ? 48 : 55],
-                ['phone', 'Telefon', inputs.phone.value, 2, isA4 ? 48 : 55],
-                ['email', 'E-Mail', inputs.email.value, 3, isA4 ? 70 : 80],
-                ['site', 'Website', inputs.site.value, 3, isA4 ? 70 : 80]
+                ['phone', 'Telefon', inputs.phone.value.trim()],
+                ['email', 'E-Mail', inputs.email.value.trim()],
+                ['site', 'Website', inputs.site.value.trim()]
             ];
-            let contactRow = contactY + 53;
-            contacts.forEach(([type, label, value, maxLines, rowHeight]) => {
-                icon(type, 595, contactRow + 3);
-                ctx.fillStyle = '#526d82'; ctx.font = `600 ${isA4 ? 14 : 17}px Montserrat, sans-serif`;
-                ctx.fillText(label, 630, contactRow + 11);
-                ctx.fillStyle = '#103558';
-                contactLines(value, 630, contactRow + 33, 215, maxLines, label, isA4);
-                contactRow += rowHeight;
+            const visibleContacts = contacts.filter(contact => contact[2]);
+            let contactRow = contactY + 105;
+            visibleContacts.forEach(([type, label, value]) => {
+                icon(type, contactX + 20, contactRow - 7);
+                ctx.fillStyle = '#506b83';
+                ctx.font = `600 ${isA4 ? 12 : 16}px Montserrat, sans-serif`;
+                ctx.fillText(label, contactX + 56, contactRow + 2);
+                ctx.fillStyle = '#12345b';
+                ctx.font = `600 ${isA4 ? 14 : 17}px Montserrat, sans-serif`;
+                contactLines(value, contactX + 56, contactRow + 23, 205, 2, label, isA4);
+                contactRow += isA4 ? 57 : 67;
             });
-            ctx.fillStyle = '#fff'; rounded(862, contactY + 70, 145, 145, 8); ctx.fill();
-            ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(loaded[1], 862, contactY + 70, 145, 145);
-            ctx.imageSmoothingEnabled = true;
-            ctx.fillStyle = '#103558'; ctx.textAlign = 'center'; ctx.font = '700 16px Montserrat, sans-serif';
-            ctx.fillText('Exposé ansehen', 934.5, contactY + 238); ctx.textAlign = 'left';
+            const qrSize = isA4 ? 104 : 118;
+            const qrX = contactX + contactW - qrSize - 20;
+            const qrY = contactY + 110;
+            ctx.fillStyle = '#ffffff';
+            rounded(qrX - 7, qrY - 7, qrSize + 14, qrSize + 38, 7);
+            ctx.fill();
+            if (loaded[1]) {
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(loaded[1], qrX, qrY, qrSize, qrSize);
+                ctx.imageSmoothingEnabled = true;
+                ctx.fillStyle = '#12345b';
+                ctx.textAlign = 'center';
+                ctx.font = `700 ${isA4 ? 12 : 14}px Montserrat, sans-serif`;
+                ctx.fillText('Exposé ansehen', qrX + qrSize / 2, qrY + qrSize + 20);
+            } else {
+                ctx.strokeStyle = '#b7c8d6';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([5, 4]);
+                ctx.strokeRect(qrX, qrY, qrSize, qrSize);
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#506b83';
+                ctx.textAlign = 'center';
+                ctx.font = `600 ${isA4 ? 12 : 16}px Montserrat, sans-serif`;
+                ctx.fillText('QR-Code', qrX + qrSize / 2, qrY + qrSize / 2 - 2);
+                ctx.font = `500 ${isA4 ? 10 : 14}px Montserrat, sans-serif`;
+                ctx.fillText('URL fehlt', qrX + qrSize / 2, qrY + qrSize / 2 + 17);
+                ctx.fillText('Exposé ansehen', qrX + qrSize / 2, qrY + qrSize + 20);
+            }
+            if (loaded[1]) {
+                drawArrow(contactX + contactW - 182, contactY + 96, 46);
+            }
+            ctx.textAlign = 'left';
 
-            const footerY = h - 95;
-            ctx.fillStyle = '#103558'; ctx.fillRect(0, footerY, 1080, 95);
-            ctx.fillStyle = '#57a76b'; ctx.fillRect(55, footerY, 115, 4);
-            ctx.fillStyle = '#fff'; ctx.font = '700 20px Montserrat, sans-serif';
-            lines('Ghumman Immobilien', 55, footerY + 57, 300, 24, 1);
-            ctx.font = '19px Montserrat, sans-serif';
-            lines(inputs.phone.value ? 'Telefon: ' + inputs.phone.value : '', 345, footerY + 57, 320, 24, 1);
-            lines(inputs.site.value, 690, footerY + 57, 335, 24, 1);
+            ctx.fillStyle = '#12345b';
+            ctx.fillRect(0, footerY, 1080, h - footerY);
+            ctx.fillStyle = '#9fc2de';
+            ctx.fillRect(55, footerY, 80, 4);
+            const footerContacts = [
+                ['phone', inputs.phone.value.trim()],
+                ['email', inputs.email.value.trim()],
+                ['site', inputs.site.value.trim()]
+            ].filter(contact => contact[1]);
+            const footerWidth = 970 / Math.max(footerContacts.length, 1);
+            footerContacts.forEach(([type, value], index) => {
+                const x = 55 + index * footerWidth;
+                icon(type, x, footerY + 29, '#ffffff');
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `500 ${isA4 ? 13 : 18}px Montserrat, sans-serif`;
+                wrappedText(value, x + 37, footerY + 51, footerWidth - 48, isA4 ? 19 : 23, 2);
+            });
             ready = true; download.disabled = false; print.disabled = false;
             status.textContent = 'Aktuell · Änderungen werden direkt angezeigt';
         } catch (err) {
@@ -340,28 +759,46 @@
         }
     }
 
-    function updateImageCount() {
-        imageCount.textContent = pictures.filter(input => input.checked).length + ' / 4 ausgewählt';
-    }
-
-    Object.values(inputs).forEach(input => input.addEventListener('input', render));
+    photoItems.forEach(wirePhotoItem);
+    updateImageCount();
+    Object.entries(inputs).filter(([name]) => name !== 'qr-url').forEach(([, input]) => input.addEventListener('input', render));
     format.addEventListener('change', render);
-    pictures.forEach(input => input.addEventListener('change', () => {
-        if (pictures.filter(item => item.checked).length > 4) {
-            input.checked = false;
-            error.textContent = 'Bitte wählen Sie höchstens vier Bilder aus.';
-            error.hidden = false;
-            return;
-        }
-        updateImageCount();
+    inputs['qr-url'].addEventListener('input', () => {
+        window.clearTimeout(qrTimer);
+        qrSource = '';
+        qrRevision++;
+        qrStatus.textContent = 'QR-Code wird aktualisiert …';
         render();
-    }));
+        qrTimer = window.setTimeout(updateQr, 350);
+    });
+    if (uploadInput) uploadInput.addEventListener('change', () => addFiles(uploadInput.files || []));
+    dropzone.addEventListener('dragover', event => {
+        event.preventDefault();
+        dropzone.classList.add('is-drag-over');
+    });
+    dropzone.addEventListener('dragleave', event => {
+        if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove('is-drag-over');
+    });
+    dropzone.addEventListener('drop', event => {
+        event.preventDefault();
+        dropzone.classList.remove('is-drag-over');
+        addFiles(event.dataTransfer.files || []);
+    });
     reset.addEventListener('click', () => {
         if (!window.confirm('Alle Änderungen an diesem Flyer zurücksetzen?')) return;
         fields.forEach(name => { inputs[name].value = initialValues[name]; });
-        pictures.forEach((input, i) => { input.checked = initialPictures[i]; });
+        photoItems.filter(item => item.isLocal).forEach(item => {
+            cache.delete(item.src);
+            URL.revokeObjectURL(item.src);
+            item.card.remove();
+        });
+        photoItems.splice(0, photoItems.length, ...initialPhotoItems);
+        photoItems.forEach(item => {
+            item.input.checked = item.initialChecked;
+            photoGrid.appendChild(item.card);
+        });
         updateImageCount();
-        render();
+        updateQr();
     });
     download.addEventListener('click', () => {
         if (!ready) return;
