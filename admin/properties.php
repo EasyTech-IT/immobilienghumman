@@ -733,6 +733,7 @@ $pageTitle = $action === 'list' ? 'Immobilien' : ($action === 'new' ? 'Neue Immo
                                     <td>
                                         <div class="table-actions">
                                             <a href="?action=edit&id=<?= $p['id'] ?>" class="btn btn-sm btn-secondary">Bearbeiten</a>
+                                            <a href="<?= BASE ?>/admin/flyer.php?id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-secondary">Flyer</a>
                                             <a href="<?= BASE ?>/immobilie/<?= rawurlencode((string)$p['slug']) ?>" class="btn btn-sm btn-outline" target="_blank" rel="noopener">Ansehen</a>
                                             <a href="<?= BASE ?>/admin/expose-download.php?property_id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline">PDF herunterladen</a>
                                             <a href="?action=toggle_visibility&id=<?= $p['id'] ?>&token=<?= urlencode(CSRF_TOKEN) ?>" class="btn btn-sm btn-outline"><?= $isVisible ? 'Unsichtbar' : 'Sichtbar' ?></a>

@@ -449,6 +449,9 @@ $newContacts = $newContacts ?? 0;
         <a href="<?= BASE ?>/admin/properties.php" class="nav-item <?= $activePage === 'properties' ? 'active' : '' ?>">
             <i class="fa fa-house"></i> Immobilien
         </a>
+        <a href="<?= BASE ?>/admin/flyer.php" class="nav-item <?= $activePage === 'flyer' ? 'active' : '' ?>">
+            <i class="fa fa-image"></i> Immobilien-Flyer
+        </a>
         <a href="<?= BASE ?>/admin/inquiries.php" class="nav-item <?= $activePage === 'inquiries' ? 'active' : '' ?>">
             <i class="fa fa-envelope"></i> Anfragen
             <?php if ($newContacts > 0): ?>
