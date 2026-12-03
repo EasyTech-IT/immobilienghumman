@@ -4403,10 +4403,9 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
   --tint-green: radial-gradient(42% 55% at 92% 15%, rgba(46,160,110,0.24), transparent 70%), radial-gradient(38% 50% at 6% 88%, rgba(46,160,110,0.14), transparent 70%), #f4faf7;
   --tint-red:   radial-gradient(42% 55% at 6% 20%, rgba(220,90,90,0.18), transparent 70%), radial-gradient(38% 50% at 94% 85%, rgba(220,90,90,0.11), transparent 70%), #fdf6f6;
 }
-#analyse, #prozess, #immobilien, .analyser-section, .process-section { background: var(--tint-blue) !important; }
-#bewertung, #bewertungen, .regions-section, .stats-section { background: var(--tint-green) !important; }
-#services, #ueber-uns, #faq, .faq-section, .testimonials-section { background: var(--tint-red) !important; }
-#bewertungen { background: var(--tint-green) !important; }
+body:has(.hx) :is(#analyse, #prozess, #immobilien) { background: var(--tint-blue) !important; }
+body:has(.hx) :is(#bewertung, #bewertungen) { background: var(--tint-green) !important; }
+body:has(.hx) :is(#services, #ueber-uns, #faq) { background: var(--tint-red) !important; }
 .hx { background: radial-gradient(40% 55% at 8% 20%, rgba(74,143,196,0.34), transparent 70%), radial-gradient(35% 45% at 55% 95%, rgba(46,160,110,0.20), transparent 70%), radial-gradient(30% 40% at 40% 0%, rgba(220,90,90,0.14), transparent 70%), #f2f8fe; }
 .hx::after { background: linear-gradient(90deg, rgba(246,250,255,0.55) 0%, rgba(246,250,255,0.38) 62%, rgba(246,250,255,0) 100%); }
 
@@ -4467,7 +4466,7 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
 .angebote-page-v2 #properties-grid .property-card:hover { background: rgba(255,255,255,0.8) !important; box-shadow: 0 16px 38px rgba(48,70,110,0.18) !important; }
 .angebote-page-v2 #properties-grid .property-fact, .angebote-page-v2 #properties-grid .property-facts { border-color: rgba(48,112,160,0.12) !important; }
 .angebote-page-v2 #properties-grid .property-fact i { background: rgba(74,143,196,0.12); border-radius: 8px; padding: .4rem; flex-basis: 2rem; font-size: 1rem; }
-.angebote-page-v2 .angebote-section { background: var(--tint-blue); }
+
 
 /* ── Startseiten-Hero: Angebots-Slider mit Bild, als Glas ── */
 .hx-media { border-radius: 22px; }
@@ -4480,3 +4479,35 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
 .hx-slide-meta { align-items: center; }
 .hx-slide-price { margin-left: 0; flex-basis: 100%; font-size: 1.15rem; color: #1a4b73; }
 @media (max-width: 560px) { .hx-slide-img { flex-basis: 84px; height: 84px; } }
+
+/* ── Unterseiten: nur Glas-Blur auf Containern, Buttons, Formularen, Navigation – keine Hintergrundfarben ── */
+.info-box, .highlight-box, .feature-card, .sidebar-widget, .cta-widget, .calculator-card,
+.analysis-panel, .blog-card-item, .hw-acc-item, .timeline-item, .seller-note, .tech-box, .warning-box,
+.form-premium, .analysis-form, .cta-banner-inner, .hero-stats-strip .hero-stat {
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+}
+.info-box, .highlight-box, .feature-card, .sidebar-widget, .cta-widget, .analysis-panel,
+.blog-card-item, .hw-acc-item, .seller-note, .tech-box, .form-premium, .analysis-form {
+  background-color: rgba(255,255,255,0.6) !important; border: 1px solid rgba(255,255,255,0.75) !important;
+  box-shadow: 0 8px 28px rgba(48,70,110,0.10);
+}
+.page-hero-badge, .page-hero-btns a, .cta-btn, .contact-btn-secondary, .cta-banner-btns a, .btn-outline-premium {
+  -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+}
+.page-hero-btns a.btn-hero-secondary, .contact-btn-secondary, .btn-outline-premium {
+  background-color: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.55);
+}
+.btn-premium, .btn-hero-primary, .contact-btn-primary, .cta-btn {
+  -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: 0 10px 26px rgba(15,42,69,0.22), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.form-control, .form-group input, .form-group select, .form-group textarea {
+  background-color: rgba(255,255,255,0.65);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-color: rgba(255,255,255,0.8);
+}
+.header, .nav-dropdown, .sticky-cta-bar {
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+}
+.nav-dropdown { background-color: rgba(255,255,255,0.78); }
+.navbar { background-color: rgba(255,255,255,0.7); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
