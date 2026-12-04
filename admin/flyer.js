@@ -23,6 +23,7 @@
 
   const fields = [
     "title",
+    "subtitle",
     "description",
     "property-type",
     "location",
@@ -44,6 +45,12 @@
     "email",
     "site",
     "qr-url",
+    "cta-kicker",
+    "cta-title",
+    "cta-description",
+    "qr-title",
+    "qr-hint",
+    "qr-caption",
   ];
   const inputs = Object.fromEntries(
     fields.map((name) => [name, document.getElementById("flyer-" + name)]),
@@ -737,6 +744,7 @@
       const logo = loaded[0];
       const photos = loaded.slice(2);
       const title = inputs.title.value.trim();
+      const subtitle = inputs.subtitle.value.trim();
       const propertyStatus = inputs["property-status"].value;
       const statusLabels = {
         reserved: "RESERVIERT",
@@ -794,7 +802,7 @@
       // Hintergrund
       const atmosphere = ctx.createLinearGradient(0, 0, 0, h);
       atmosphere.addColorStop(0, "#f7fafd");
-      atmosphere.addColorStop(0.55, "#ffffff");
+      atmosphere.addColorStop(0.55, "#fffcf6");
       atmosphere.addColorStop(1, "#edf3f9");
       ctx.fillStyle = atmosphere;
       ctx.fillRect(0, 0, 1080, h);
@@ -830,7 +838,7 @@
         ctx.fillText("GI", 94, headerY + u(44));
         ctx.textAlign = "left";
       }
-      ctx.strokeStyle = "rgba(16,42,67,.16)";
+      ctx.strokeStyle = "rgba(167,126,56,.48)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(205, headerY + u(67));
@@ -846,7 +854,7 @@
       ctx.fillStyle = "#ffffff";
       rounded(claimX, claimY, claimW, claimH, claimH / 2);
       ctx.fill();
-      ctx.strokeStyle = "#d2e2f3";
+      ctx.strokeStyle = "#e4d4ad";
       ctx.lineWidth = 1.2;
       rounded(claimX, claimY, claimW, claimH, claimH / 2);
       ctx.stroke();
@@ -923,16 +931,28 @@
           photoY + u(112),
         );
       }
+      let subtitleY = photoY + u(164);
       if (title) {
         ctx.shadowColor = "rgba(0,0,0,.2)";
         ctx.shadowBlur = 12;
         ctx.shadowOffsetY = 2;
         ctx.fillStyle = "#ffffff";
         ctx.font = `800 ${fs(42)}px Montserrat, sans-serif`;
-        lines(title, 58, photoY + u(164), 620, u(48), 3, "Überschrift");
+        const titleHeight = lines(title, 58, photoY + u(164), 620, u(48), 3, "Überschrift");
+        subtitleY += titleHeight - u(12);
         ctx.shadowColor = "transparent";
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
+      }
+
+      if (subtitle) {
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `600 ${fs(17)}px Montserrat, sans-serif`;
+        ctx.shadowColor = "rgba(0,0,0,.4)";
+        ctx.shadowBlur = 6;
+        lines(subtitle, 58, subtitleY, 595, u(22), 2, "Untertitel");
+        ctx.shadowColor = "transparent";
+        ctx.shadowBlur = 0;
       }
 
       const isRent = inputs.offer.value === "Mieten";
@@ -1347,40 +1367,45 @@
       const ctaY = footerY - u(215);
       const ctaH = u(190);
       const ctaGradient = ctx.createLinearGradient(25, ctaY, 1055, ctaY + ctaH);
-      ctaGradient.addColorStop(0, "#102f4b");
-      ctaGradient.addColorStop(1, "#173d5c");
+      ctaGradient.addColorStop(0, "#fff8e9");
+      ctaGradient.addColorStop(0.5, "#e8f4f6");
+      ctaGradient.addColorStop(1, "#c8e5f6");
       ctx.fillStyle = ctaGradient;
       rounded(25, ctaY, 1030, ctaH, 19);
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.18)";
+      ctx.strokeStyle = "#b2d8ed";
       ctx.lineWidth = 1;
       rounded(25, ctaY, 1030, ctaH, 19);
       ctx.stroke();
       const ctaPadX = 58;
-      ctx.fillStyle = "#93c5fd";
+      ctx.fillStyle = "#20577e";
       ctx.font = `700 ${fs(12)}px Montserrat, sans-serif`;
-      ctx.fillText(
-        "JETZT BESICHTIGUNG ANFRAGEN",
+      lines(
+        inputs["cta-kicker"].value,
         ctaPadX,
         ctaY + u(42),
+        550,
+        u(18),
+        1,
+        "Kontakt-Hinweis",
       );
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#103554";
       ctx.font = `800 ${fs(22)}px Montserrat, sans-serif`;
-      lines(
-        "Interesse an dieser Immobilie?",
+      const ctaTitleHeight = lines(
+        inputs["cta-title"].value,
         ctaPadX,
         ctaY + u(78),
         550,
         u(32),
-        1,
+        2,
         "Kontaktüberschrift",
       );
-      ctx.fillStyle = "#cbd5e1";
+      ctx.fillStyle = "#204967";
       ctx.font = `500 ${fs(15)}px Montserrat, sans-serif`;
       lines(
-        "Scannen Sie den QR-Code für weitere Bilder, Grundrisse und das vollständige Online-Exposé.",
+        inputs["cta-description"].value,
         ctaPadX,
-        ctaY + u(110),
+        ctaY + u(78) + ctaTitleHeight,
         560,
         u(22),
         2,
@@ -1388,28 +1413,32 @@
       );
 
       const divX = 640;
-      ctx.strokeStyle = "rgba(255,255,255,.2)";
+      ctx.strokeStyle = "#a3cbe3";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(divX, ctaY + u(26));
       ctx.lineTo(divX, ctaY + ctaH - u(26));
       ctx.stroke();
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#103554";
       ctx.font = `700 ${fs(14)}px Montserrat, sans-serif`;
-      ctx.fillText(
-        "Kamera öffnen",
+      lines(
+        inputs["qr-title"].value,
         divX + 26,
-        ctaY + u(68),
+        ctaY + u(57),
+        190,
+        u(20),
+        2,
+        "QR-Überschrift",
       );
-      ctx.fillStyle = "#93c5fd";
+      ctx.fillStyle = "#20577e";
       ctx.font = `500 ${fs(13)}px Montserrat, sans-serif`;
       lines(
-        "QR-Code scannen",
+        inputs["qr-hint"].value,
         divX + 26,
-        ctaY + u(92),
+        ctaY + u(105),
         190,
         u(18),
-        1,
+        2,
         "QR-Hinweis",
       );
 
@@ -1420,7 +1449,7 @@
       const arrowWidth = u(42);
       drawArrow(
         qrCardX - u(10) - arrowWidth,
-        ctaY + ctaH / 2,
+        ctaY + u(151),
         arrowWidth,
       );
       const qrCardY = ctaY + (ctaH - qrCardH) / 2;
@@ -1453,17 +1482,25 @@
       ctx.fillStyle = "#0b223d";
       ctx.textAlign = "center";
       ctx.font = `800 ${fs(11)}px Montserrat, sans-serif`;
-      ctx.fillText(
-        "Exposé ansehen",
+      lines(
+        inputs["qr-caption"].value,
         qrCardX + qrCardW / 2,
         qrY + qrSize + u(21),
+        qrCardW - 12,
+        u(14),
+        1,
+        "QR-Beschriftung",
       );
       ctx.textAlign = "left";
 
       // Footer
-      ctx.fillStyle = "#12345b";
+      const footerGradient = ctx.createLinearGradient(0, footerY, 1080, footerY);
+      footerGradient.addColorStop(0, "#f9f0dc");
+      footerGradient.addColorStop(0.55, "#e7f2f4");
+      footerGradient.addColorStop(1, "#d4eaf8");
+      ctx.fillStyle = footerGradient;
       ctx.fillRect(0, footerY, 1080, h - footerY);
-      ctx.fillStyle = "#2563eb";
+      ctx.fillStyle = "#c8a05b";
       ctx.beginPath();
       ctx.moveTo(1015, footerY);
       ctx.lineTo(1080, footerY);
@@ -1493,31 +1530,29 @@
       visibleFooterContacts.forEach(([type, value, label], index) => {
         const x = 45 + index * footerWidth;
         if (index > 0) {
-          ctx.strokeStyle = "rgba(255,255,255,.22)";
+          ctx.strokeStyle = "#a6cde3";
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(x - 16, footerY + u(20));
           ctx.lineTo(x - 16, footerY + u(87));
           ctx.stroke();
         }
-        icon(
-          type === "phone-whatsapp" ? "whatsapp" : type,
-          x,
-          footerY + u(37),
-          type === "whatsapp" || type === "phone-whatsapp"
-            ? "#65d18a"
-            : "#d6e2eb",
-        );
-        ctx.fillStyle = "#aac0d1";
+        ctx.save();
+        const iconScale = type === "phone" || type === "phone-whatsapp" ? 1.55 : 1.15;
+        ctx.translate(x, footerY + u(35));
+        ctx.scale(iconScale, iconScale);
+        icon(type === "phone-whatsapp" ? "phone" : type, 0, 0, "#184e77");
+        ctx.restore();
+        ctx.fillStyle = "#315d7a";
         ctx.font = `700 ${fs(10)}px Montserrat, sans-serif`;
-        ctx.fillText(label.toLocaleUpperCase("de-DE"), x + 36, footerY + u(43));
-        ctx.fillStyle = "#ffffff";
+        ctx.fillText(label.toLocaleUpperCase("de-DE"), x + 40, footerY + u(43));
+        ctx.fillStyle = "#103554";
         ctx.font = `600 ${fs(13)}px Montserrat, sans-serif`;
         contactLines(
           value,
-          x + 36,
+          x + 40,
           footerY + u(68),
-          footerWidth - 48,
+          footerWidth - 60,
           2,
           label,
           isA4,

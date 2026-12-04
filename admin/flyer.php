@@ -173,6 +173,12 @@ $activePage = 'flyer';
                             </div>
                             <input id="flyer-title" type="text" maxlength="80" value="<?= $e($property['title']) ?>">
 
+                            <div class="flyer-label-row">
+                                <label for="flyer-subtitle">Untertitel im Hauptbild <span class="flyer-field-hint">(optional)</span></label>
+                                <span class="flyer-char-count" data-count-for="flyer-subtitle">0 / 100</span>
+                            </div>
+                            <textarea id="flyer-subtitle" maxlength="100" rows="2" placeholder="z. B. Modern wohnen in ruhiger Lage"></textarea>
+
                             <div class="form-row">
                                 <div>
                                     <label for="flyer-property-type">Objektart</label>
@@ -325,6 +331,19 @@ $activePage = 'flyer';
                             <p class="flyer-qr-note" id="flyer-qr-status" role="status">
                                 <?= $propertyUrl ? 'QR-Code führt direkt zum ausgewählten Immobilienangebot.' : 'Ohne URL erscheint ein neutraler QR-Platzhalter.' ?>
                             </p>
+
+                            <label for="flyer-cta-kicker">Hinweis über der Kontaktüberschrift</label>
+                            <input id="flyer-cta-kicker" type="text" maxlength="55" value="JETZT BESICHTIGUNG ANFRAGEN">
+                            <label for="flyer-cta-title">Kontaktüberschrift</label>
+                            <input id="flyer-cta-title" type="text" maxlength="70" value="Interesse an dieser Immobilie?">
+                            <label for="flyer-cta-description">Kontakttext</label>
+                            <textarea id="flyer-cta-description" maxlength="160" rows="2">Scannen Sie den QR-Code für weitere Bilder, Grundrisse und das vollständige Online-Exposé.</textarea>
+                            <label for="flyer-qr-title">Überschrift neben dem QR-Code</label>
+                            <input id="flyer-qr-title" type="text" maxlength="40" value="Kamera öffnen">
+                            <label for="flyer-qr-hint">Hinweis neben dem QR-Code</label>
+                            <input id="flyer-qr-hint" type="text" maxlength="40" value="QR-Code scannen">
+                            <label for="flyer-qr-caption">Text unter dem QR-Code</label>
+                            <input id="flyer-qr-caption" type="text" maxlength="30" value="Exposé ansehen">
                         </div>
                     </details>
 

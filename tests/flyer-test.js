@@ -45,9 +45,15 @@ function element(value = '') {
 
 async function main() {
     const ids = {};
-    for (const name of ['title', 'description', 'property-type', 'location', 'price', 'price-label', 'warm-price', 'warm-price-field', 'price-style', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site', 'qr-url', 'qr-status', 'error', 'download', 'print', 'format', 'status', 'image-count', 'reset', 'image-upload', 'dropzone']) {
+    for (const name of ['title', 'subtitle', 'description', 'property-type', 'location', 'price', 'price-label', 'warm-price', 'warm-price-field', 'price-style', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site', 'qr-url', 'cta-kicker', 'cta-title', 'cta-description', 'qr-title', 'qr-hint', 'qr-caption', 'qr-status', 'error', 'download', 'print', 'format', 'status', 'image-count', 'reset', 'image-upload', 'dropzone']) {
         ids['flyer-' + name] = element();
     }
+    ids['flyer-cta-kicker'].value = 'JETZT BESICHTIGUNG ANFRAGEN';
+    ids['flyer-cta-title'].value = 'Interesse an dieser Immobilie?';
+    ids['flyer-cta-description'].value = 'Scannen Sie den QR-Code für weitere Bilder, Grundrisse und das vollständige Online-Exposé.';
+    ids['flyer-qr-title'].value = 'Kamera öffnen';
+    ids['flyer-qr-hint'].value = 'QR-Code scannen';
+    ids['flyer-qr-caption'].value = 'Exposé ansehen';
     ids['flyer-format'].value = 'status';
     ids['flyer-offer'].value = 'Kaufen';
     ids['flyer-property-status'].value = 'available';
@@ -62,7 +68,7 @@ async function main() {
     const strokedPaths = [];
     let currentPath = [];
     const context2d = new Proxy({
-        measureText: text => ({ width: text.length * 10 }),
+        measureText: text => ({ width: text.length * 7 }),
         createLinearGradient: () => ({ addColorStop() {} }),
         fillText: (text, x, y) => {
             drawnText.push(text);
@@ -226,6 +232,41 @@ async function main() {
     assert.ok(drawImageFilters.some(filter => typeof filter === 'string' && filter.indexOf('blur(') === 0), 'Preisfläche soll den Bildhintergrund weichzeichnen');
     assert.ok(!drawnText.includes('Ghumman'));
 
+    ids['flyer-title'].value = 'Ein schöner Ort';
+    ids['flyer-subtitle'].value = 'Wohnen mit Ausblick';
+    ids['flyer-cta-kicker'].value = 'JETZT ANFRAGEN';
+    ids['flyer-cta-title'].value = 'Termin vereinbaren';
+    ids['flyer-cta-description'].value = 'Alle Bilder online entdecken.';
+    ids['flyer-qr-title'].value = 'Jetzt ansehen';
+    ids['flyer-qr-hint'].value = 'Code öffnen';
+    ids['flyer-qr-caption'].value = 'Mehr erfahren';
+    drawnText.length = 0;
+    drawnTextPositions.length = 0;
+    ids['flyer-subtitle'].handlers.input();
+    await flush();
+    for (const text of ['Ein schöner Ort', 'Wohnen mit Ausblick', 'JETZT ANFRAGEN', 'Termin vereinbaren', 'Alle Bilder online entdecken.', 'Jetzt ansehen', 'Code öffnen', 'Mehr erfahren']) {
+        assert.ok(drawnText.includes(text), text + ' fehlt nach Bearbeitung');
+    }
+    const titlePosition = drawnTextPositions.find(entry => entry.text === 'Ein schöner Ort');
+    const subtitlePosition = drawnTextPositions.find(entry => entry.text === 'Wohnen mit Ausblick');
+    assert.ok(subtitlePosition.y > titlePosition.y, 'Untertitel muss unter der Überschrift stehen');
+    ids['flyer-qr-title'].value = 'x'.repeat(40);
+    ids['flyer-qr-title'].handlers.input();
+    await flush();
+    assert.strictEqual(ids['flyer-download'].disabled, true);
+    assert.match(ids['flyer-error'].textContent, /QR-Überschrift/);
+    ids['flyer-qr-title'].value = 'Jetzt ansehen';
+    ids['flyer-qr-title'].handlers.input();
+    await flush();
+    ids['flyer-qr-hint'].value = '';
+    drawnText.length = 0;
+    ids['flyer-qr-hint'].handlers.input();
+    await flush();
+    assert.ok(!drawnText.includes('QR-Code scannen'), 'Leerer QR-Hinweis darf nicht durch den Standardtext ersetzt werden');
+    ids['flyer-qr-hint'].value = 'Code öffnen';
+    ids['flyer-qr-hint'].handlers.input();
+    await flush();
+
     ids['flyer-offer'].value = 'Mieten';
     ids['flyer-price'].value = '950 €';
     ids['flyer-warm-price'].value = '1.250 €';
@@ -276,6 +317,11 @@ async function main() {
         segment.args[3] > 1400
     ));
     assert.strictEqual(duplicateFooterPhoneIcons.length, 0);
+    assert.ok(strokedPaths.some(({ color, path }) =>
+        color === '#184e77' &&
+        path.some(segment => segment.method === 'moveTo' && segment.args[0] === 8 && segment.args[1] === 7) &&
+        !path.some(segment => segment.method === 'arc')
+    ), 'Die gemeinsame Kontaktzeile muss ein Telefon-Icon anzeigen');
     ids['flyer-whatsapp'].value = '+49 160 5551234';
     ids['flyer-whatsapp'].handlers.input();
     await flush();
@@ -311,6 +357,9 @@ async function main() {
     ids['flyer-reset'].handlers.click();
     await flush();
     assert.strictEqual(ids['flyer-title'].value, '');
+    assert.strictEqual(ids['flyer-subtitle'].value, '');
+    assert.strictEqual(ids['flyer-cta-title'].value, 'Interesse an dieser Immobilie?');
+    assert.strictEqual(ids['flyer-qr-hint'].value, 'QR-Code scannen');
     assert.strictEqual(ids['flyer-image-count'].textContent, '4 / 4');
     assert.strictEqual(ids['flyer-status'].textContent, 'Aktuell · Änderungen werden live angezeigt');
     assert.strictEqual(localCard.removed, true);
