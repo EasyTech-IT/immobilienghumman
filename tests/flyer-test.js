@@ -54,16 +54,36 @@ async function main() {
     ids['flyer-qr-url'].value = 'https://example.test/immobilie/test';
     ids['flyer-config'] = { textContent: JSON.stringify({ logo: '/logo.png', qr: 'data:image/svg+xml;base64,PHN2Zy8+', propertyUrl: 'https://example.test/immobilie/test', qrEndpoint: '/admin/flyer-qr.php', csrfToken: 'test-token' }) };
     const drawnText = [];
+    const drawnTextStyles = [];
     const drawnImages = [];
+    const drawImageFilters = [];
+    const strokedPaths = [];
+    let currentPath = [];
     const context2d = new Proxy({
         measureText: text => ({ width: text.length * 10 }),
         createLinearGradient: () => ({ addColorStop() {} }),
-        fillText: text => drawnText.push(text),
-        drawImage: (...args) => drawnImages.push(args)
+        fillText: text => {
+            drawnText.push(text);
+            drawnTextStyles.push({ text, font: context2d.font });
+        },
+        drawImage: (...args) => {
+            drawnImages.push(args);
+            drawImageFilters.push(context2d.filter);
+        },
+        beginPath: () => { currentPath = []; },
+        moveTo: (...args) => currentPath.push({ method: 'moveTo', args }),
+        lineTo: (...args) => currentPath.push({ method: 'lineTo', args }),
+        arc: (...args) => currentPath.push({ method: 'arc', args }),
+        quadraticCurveTo: (...args) => currentPath.push({ method: 'quadraticCurveTo', args }),
+        bezierCurveTo: (...args) => currentPath.push({ method: 'bezierCurveTo', args }),
+        rect: (...args) => currentPath.push({ method: 'rect', args }),
+        roundRect: (...args) => currentPath.push({ method: 'roundRect', args }),
+        stroke: () => strokedPaths.push({ color: context2d.strokeStyle, path: currentPath.slice() })
     }, {
         get(target, prop) { return prop in target ? target[prop] : () => {}; },
         set(target, prop, value) { target[prop] = value; return true; }
     });
+    context2d.filter = 'none';
     const canvas = ids['flyer-canvas'] = { getContext: () => context2d };
     const images = Array.from({ length: 5 }, (_, i) => {
         const input = Object.assign(element(i === 4 ? '/broken' : '/image' + i), { checked: i < 4 });
@@ -161,6 +181,7 @@ async function main() {
     ids['flyer-property-type'].value = 'Einfamilienhaus';
     ids['flyer-price'].value = '450.000 €';
     drawnText.length = 0;
+    drawnTextStyles.length = 0;
     ids['flyer-features'].handlers.input();
     await flush();
     assert.strictEqual(ids['flyer-download'].disabled, false);
@@ -174,19 +195,25 @@ async function main() {
     assert.strictEqual(drawnText.filter(text => text === 'example.test').length, 1);
     assert.strictEqual(drawnText.filter(text => text === '+49 160 5551234').length, 1);
     assert.strictEqual(ids['flyer-warm-price-field'].hidden, true);
+    const purchasePriceFont = drawnTextStyles.find(entry => entry.text === '450.000 €').font;
+    assert.ok(parseInt(purchasePriceFont.match(/(\d+)px/)[1], 10) >= 34);
+    assert.ok(drawImageFilters.some(filter => typeof filter === 'string' && filter.indexOf('blur(') === 0), 'Preisfläche soll den Bildhintergrund weichzeichnen');
     assert.ok(!drawnText.includes('Ghumman'));
 
     ids['flyer-offer'].value = 'Mieten';
     ids['flyer-price'].value = '950 €';
     ids['flyer-warm-price'].value = '1.250 €';
     drawnText.length = 0;
+    drawnTextStyles.length = 0;
     ids['flyer-offer'].handlers.change();
     await flush();
     assert.strictEqual(ids['flyer-price-label'].textContent, 'Kaltmiete / Monat');
     assert.strictEqual(ids['flyer-warm-price-field'].hidden, false);
-    for (const text of ['KALTMIETE / MONAT', 'WARMMIETE / MONAT', '950 €', '1.250 €']) {
+    for (const text of ['MIETE PRO MONAT', 'Kaltmiete', 'Warmmiete', '950 €', '1.250 €']) {
         assert.ok(drawnText.includes(text), text + ' fehlt bei der Mietpreis-Anzeige');
     }
+    const rentPriceFont = drawnTextStyles.find(entry => entry.text === '950 €').font;
+    assert.ok(parseInt(rentPriceFont.match(/(\d+)px/)[1], 10) >= 29);
 
     ids['flyer-price'].value = '';
     drawnText.length = 0;
@@ -204,9 +231,16 @@ async function main() {
 
     ids['flyer-whatsapp'].value = '0160-98787878';
     drawnText.length = 0;
+    strokedPaths.length = 0;
     ids['flyer-whatsapp'].handlers.input();
     await flush();
     assert.strictEqual(drawnText.filter(text => text === '0160 98787878').length, 1);
+    const duplicateFooterPhoneIcons = strokedPaths.filter(({ path }) => path.some(segment =>
+        segment.method === 'quadraticCurveTo' &&
+        segment.args[2] > 400 && segment.args[2] < 430 &&
+        segment.args[3] > 1400
+    ));
+    assert.strictEqual(duplicateFooterPhoneIcons.length, 0);
     ids['flyer-whatsapp'].value = '+49 160 5551234';
     ids['flyer-whatsapp'].handlers.input();
     await flush();

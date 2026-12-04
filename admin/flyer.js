@@ -630,29 +630,57 @@
             const hasWarmPrice = isRent && warmPrice !== '';
             const hasBothRentPrices = hasColdPrice && hasWarmPrice;
             if (hasColdPrice || hasWarmPrice) {
-                const priceWidth = 300, priceHeight = u(hasBothRentPrices ? 88 : 66);
-                const priceX = 725, priceY = photoY + photoH - priceHeight - u(20);
+                const priceWidth = 330, priceHeight = u(hasBothRentPrices ? 100 : 76);
+                const priceX = 695, priceY = photoY + photoH - priceHeight - u(20);
                 ctx.shadowColor = 'rgba(15,42,71,.16)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
-                ctx.fillStyle = 'rgba(255,255,255,.97)'; rounded(priceX, priceY, priceWidth, priceHeight, 13); ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,.86)'; rounded(priceX, priceY, priceWidth, priceHeight, 16); ctx.fill();
                 ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-                const primaryPriceLabel = isRent
-                    ? hasColdPrice ? 'KALTMIETE / MONAT' : 'WARMMIETE / MONAT'
-                    : inputs.offer.value === 'Kaufen' ? 'KAUFPREIS' : 'PREIS';
-                ctx.fillStyle = '#526e86'; ctx.font = `700 ${fs(hasBothRentPrices ? 10 : 11)}px Montserrat, sans-serif`;
-                ctx.fillText(primaryPriceLabel, priceX + 16, priceY + (hasBothRentPrices ? u(26) : u(23)));
-                ctx.fillStyle = '#12345b'; ctx.font = `800 ${fs(hasBothRentPrices ? 19 : 27)}px Montserrat, sans-serif`;
-                ctx.textAlign = 'right';
-                ctx.fillText(hasColdPrice ? price : warmPrice, priceX + priceWidth - 16, priceY + (hasBothRentPrices ? u(29) : u(49)));
-                ctx.textAlign = 'left';
-                if (hasBothRentPrices) {
-                    ctx.strokeStyle = '#d7e2ee'; ctx.lineWidth = 1;
-                    ctx.beginPath(); ctx.moveTo(priceX + 15, priceY + u(43)); ctx.lineTo(priceX + priceWidth - 15, priceY + u(43)); ctx.stroke();
-                    ctx.fillStyle = '#526e86'; ctx.font = `700 ${fs(10)}px Montserrat, sans-serif`;
-                    ctx.fillText('WARMMIETE / MONAT', priceX + 16, priceY + u(68));
-                    ctx.fillStyle = '#12345b'; ctx.font = `800 ${fs(19)}px Montserrat, sans-serif`;
+                ctx.save();
+                rounded(priceX, priceY, priceWidth, priceHeight, 16); ctx.clip();
+                if (photos.length) {
+                    ctx.filter = `blur(${fs(8)}px)`;
+                    imageCover(photos[0], 25, photoY, 1030, photoH, .62);
+                } else {
+                    ctx.fillStyle = '#eaf2fa';
+                    ctx.fillRect(priceX, priceY, priceWidth, priceHeight);
+                }
+                ctx.filter = 'none';
+                ctx.fillStyle = 'rgba(255,255,255,.76)';
+                ctx.fillRect(priceX, priceY, priceWidth, priceHeight);
+                ctx.restore();
+                ctx.strokeStyle = 'rgba(255,255,255,.96)'; ctx.lineWidth = 1.5;
+                rounded(priceX, priceY, priceWidth, priceHeight, 16); ctx.stroke();
+
+                const drawPriceAmount = (value, baseline, size, availableWidth) => {
+                    const baseSize = fs(size);
+                    ctx.font = `800 ${baseSize}px Montserrat, sans-serif`;
+                    const measuredWidth = ctx.measureText(value).width;
+                    const fontSize = measuredWidth > availableWidth
+                        ? Math.max(fs(20), Math.floor(baseSize * availableWidth / measuredWidth))
+                        : baseSize;
+                    ctx.font = `800 ${fontSize}px Montserrat, sans-serif`;
                     ctx.textAlign = 'right';
-                    ctx.fillText(warmPrice, priceX + priceWidth - 16, priceY + u(71));
+                    ctx.fillText(value, priceX + priceWidth - 18, baseline);
                     ctx.textAlign = 'left';
+                };
+                if (hasBothRentPrices) {
+                    ctx.fillStyle = '#526e86'; ctx.font = `700 ${fs(9)}px Montserrat, sans-serif`;
+                    ctx.fillText('MIETE PRO MONAT', priceX + 16, priceY + u(17));
+                    ctx.fillStyle = '#315675'; ctx.font = `600 ${fs(12)}px Montserrat, sans-serif`;
+                    ctx.fillText('Kaltmiete', priceX + 16, priceY + u(43));
+                    drawPriceAmount(price, priceY + u(44), 29, priceWidth - 120);
+                    ctx.strokeStyle = 'rgba(49,86,117,.2)'; ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(priceX + 15, priceY + u(53)); ctx.lineTo(priceX + priceWidth - 15, priceY + u(53)); ctx.stroke();
+                    ctx.fillStyle = '#315675'; ctx.font = `600 ${fs(12)}px Montserrat, sans-serif`;
+                    ctx.fillText('Warmmiete', priceX + 16, priceY + u(83));
+                    drawPriceAmount(warmPrice, priceY + u(84), 29, priceWidth - 120);
+                } else {
+                    const singleLabel = isRent
+                        ? hasColdPrice ? 'KALTMIETE / MONAT' : 'WARMMIETE / MONAT'
+                        : inputs.offer.value === 'Kaufen' ? 'KAUFPREIS' : 'PREIS';
+                    ctx.fillStyle = '#526e86'; ctx.font = `700 ${fs(11)}px Montserrat, sans-serif`;
+                    ctx.fillText(singleLabel, priceX + 16, priceY + u(23));
+                    drawPriceAmount(hasColdPrice ? price : warmPrice, priceY + u(58), 34, priceWidth - 32);
                 }
             }
             ctx.restore();
@@ -819,13 +847,11 @@
                 }
                 if (type === 'phone-whatsapp') {
                     icon('whatsapp', x, footerY + u(30), '#38a852');
-                    icon('phone', x + 20, footerY + u(30), '#ffffff');
                 } else {
                     icon(type, x, footerY + u(30), type === 'whatsapp' ? '#38a852' : '#ffffff');
                 }
                 ctx.fillStyle = '#ffffff'; ctx.font = `600 ${fs(13)}px Montserrat, sans-serif`;
-                const textX = type === 'phone-whatsapp' ? x + 56 : x + 36;
-                contactLines(value, textX, footerY + u(52), footerWidth - (textX - x) - 12, 2, label, isA4);
+                contactLines(value, x + 36, footerY + u(52), footerWidth - 48, 2, label, isA4);
             });
             ready = true; download.disabled = false; print.disabled = false;
             status.textContent = 'Aktuell · Änderungen werden direkt angezeigt';
