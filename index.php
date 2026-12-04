@@ -29,9 +29,14 @@ try {
             $homepageFallbackMode = 'recent_any_status';
         }
     }
-} catch (Throwable $e) {
+} catch (DatabaseUnavailableException $e) {
     $homepageProperties = [];
-    $homepageFallbackMode = 'none';
+    $homepageFallbackMode = 'data_unavailable';
+} catch (Throwable $e) {
+    error_log('Homepage property query failed: ' . $e->getMessage());
+    $homepageProperties = [];
+    $homepageFallbackMode = 'data_unavailable';
+    http_response_code(503);
 }
 
 $pageTitle       = 'Immobilien Ghumman - Immobilienmakler | Haus verkaufen, Wohnung mieten, Hausverwaltung';
@@ -68,8 +73,8 @@ require_once __DIR__ . '/includes/header.php';
             <h1 class="hx-title">Ihre Immobilie.<span>In guten Händen.</span></h1>
             <p class="hx-lead">Von der Bewertung bis zur Vermarktung: Wir begleiten Sie persönlich und diskret im Rhein-Main-Gebiet.</p>
             <div class="hx-actions">
-                <a href="<?= BASE ?>/analyse-beratung?bereich=immobilie#analyser" class="hx-cta">
-                    <span>Kostenlose Bewertung</span>
+                <a href="<?= BASE ?>/immobilien-angebote" class="hx-cta">
+                    <span>Immobilienangebote ansehen</span>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
                 <button class="hx-play" id="heroPlayBtn" type="button">
@@ -167,39 +172,22 @@ require_once __DIR__ . '/includes/header.php';
 <section class="analyse-section" id="analyse">
     <div class="container">
         <div class="section-header-center reveal">
-            <span class="section-tag">Kostenlos &amp; Unverbindlich</span>
-            <h2 class="section-heading">Ihre kostenlose <span class="accent">Immobilienanalyse</span></h2>
+            <h2 class="section-heading">Was möchten Sie mit Ihrer Immobilie tun?</h2>
             <div class="divider-gold centered"></div>
-            <p class="section-subheading">Erfahren Sie in wenigen Minuten, was Ihre Immobilie wert ist – fundiert, diskret und ohne Verpflichtung.</p>
+            <p class="section-subheading">Wählen Sie den passenden nächsten Schritt – zu Angeboten, Bewertung oder Hausverwaltung.</p>
         </div>
-        <div class="analyse-benefits">
-            <div class="analyse-benefit reveal anim-delay-1">
-                <div class="analyse-benefit-icon"><i class="fas fa-chart-area"></i></div>
-                <h4>Marktanalyse</h4>
-                <p>Aktuelle Vergleichsdaten aus Ihrer Region für eine präzise Werteinschätzung.</p>
-            </div>
-            <div class="analyse-benefit reveal anim-delay-2">
-                <div class="analyse-benefit-icon"><i class="fas fa-magnifying-glass-dollar"></i></div>
-                <h4>Wertermittlung</h4>
-                <p>Professionelle Bewertung durch zertifizierte Immobilienexperten.</p>
-            </div>
-            <div class="analyse-benefit reveal anim-delay-3">
-                <div class="analyse-benefit-icon"><i class="fas fa-handshake"></i></div>
-                <h4>Persönliche Beratung</h4>
-                <p>Individuelle Empfehlungen für Kauf, Verkauf oder Vermietung Ihrer Immobilie.</p>
-            </div>
-            <div class="analyse-benefit reveal anim-delay-4">
-                <div class="analyse-benefit-icon"><i class="fas fa-shield-alt"></i></div>
-                <h4>100 % Diskret</h4>
-                <p>Ihre Daten sind sicher – DSGVO-konform und vollständig vertraulich behandelt.</p>
-            </div>
-        </div>
-        <div style="text-align:center;margin-top:3rem" class="reveal">
-            <a href="<?= BASE ?>/analyse-beratung" class="btn-premium">
-                <i class="fas fa-magnifying-glass-chart"></i> Analyse jetzt starten
+        <div class="services-grid-compact">
+            <a href="<?= BASE ?>/immobilien-angebote" class="svc-card reveal">
+                <div class="svc-card-icon"><i class="fas fa-house"></i></div>
+                <span class="svc-card-name">Immobilienangebote ansehen</span>
             </a>
-            <a href="tel:+4916098787878" class="btn-outline-premium" style="margin-left:1rem">
-                <i class="fas fa-phone"></i> Direkt anrufen
+            <a href="<?= BASE ?>/analyse-beratung?bereich=immobilie#analyser" class="svc-card reveal">
+                <div class="svc-card-icon"><i class="fas fa-magnifying-glass-dollar"></i></div>
+                <span class="svc-card-name">Immobilie bewerten oder verkaufen</span>
+            </a>
+            <a href="<?= BASE ?>/hausverwaltung" class="svc-card reveal">
+                <div class="svc-card-icon"><i class="fas fa-building"></i></div>
+                <span class="svc-card-name">Hausverwaltung entdecken</span>
             </a>
         </div>
     </div>
@@ -251,10 +239,6 @@ require_once __DIR__ . '/includes/header.php';
                             </div>
                         </div>
                     <?php endforeach; ?>
-                    <a href="<?= BASE ?>/analyse-beratung?bereich=immobilie#analyser" class="btn-premium" style="width:100%;justify-content:center;margin-top:1.75rem">
-                        <i class="fas fa-arrow-right"></i> Bewertung starten
-                    </a>
-                    <a href="<?= BASE ?>/immobilie-verkaufen" class="seller-teaser-link" style="display:block;width:max-content;max-width:100%;margin:1rem auto 0;color:#1e5a88;font-weight:600;text-align:center">Zum Verkaufsservice</a>
                 </div>
             </div>
         </div>
@@ -441,8 +425,10 @@ require_once __DIR__ . '/includes/header.php';
             <div class="divider-gold centered"></div>
             <p class="section-subheading">Entdecken Sie unsere aktuellen Miet- und Kaufobjekte im Rhein-Main-Gebiet.</p>
         </div>
-        <div class="featured-grid" id="featuredGrid" data-server-rendered="<?= !empty($homepageProperties) ? '1' : '0' ?>">
-            <?php if (!empty($homepageProperties)): ?>
+        <div class="featured-grid" id="featuredGrid" data-server-rendered="<?= !empty($homepageProperties) ? '1' : '0' ?>" data-feed-unavailable="<?= $homepageFallbackMode === 'data_unavailable' ? '1' : '0' ?>">
+            <?php if ($homepageFallbackMode === 'data_unavailable'): ?>
+                <p role="status" style="grid-column:1/-1;text-align:center;color:var(--premium-text-lt,#6b7280);">Aktuelle Angebote sind momentan nicht verfügbar. Bitte versuchen Sie es später erneut.</p>
+            <?php elseif (!empty($homepageProperties)): ?>
                 <?php if ($homepageFallbackMode === 'recent_available'): ?>
                     <p style="grid-column:1/-1;text-align:center;color:var(--premium-text-lt,#6b7280);margin-bottom:.75rem;">Aktuell werden die neuesten verfügbaren Angebote angezeigt, da keine Objekte explizit für die Startseite markiert sind.</p>
                 <?php elseif ($homepageFallbackMode === 'recent_any_status'): ?>
@@ -556,6 +542,7 @@ require_once __DIR__ . '/includes/header.php';
         async function initFeatured() {
             var grid = document.getElementById('featuredGrid');
             if (!grid) return;
+            if (grid.getAttribute('data-feed-unavailable') === '1') return;
             if (grid.getAttribute('data-server-rendered') === '1' && grid.querySelector('.featured-card')) {
                 return;
             }

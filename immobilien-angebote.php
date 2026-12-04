@@ -401,7 +401,7 @@ $extraScripts =
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<main class="angebote-page-v2">
+<div class="angebote-page-v2">
 <section class="angebote-hero">
     <div class="container">
         <h1>Finden Sie Ihr neues Zuhause<br>in <span>Frankfurt &amp; Rhein-Main</span></h1>
@@ -573,7 +573,7 @@ try {
         </div>
     </div>
 </section>
-</main>
+</div>
 
 <script>
     (function() {

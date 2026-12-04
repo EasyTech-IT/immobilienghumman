@@ -510,6 +510,19 @@ $pageTitle = $action === 'list' ? 'Immobilien' : ($action === 'new' ? 'Neue Immo
         .properties-table-wrap table { min-width: 980px; }
         .properties-table-wrap th, .properties-table-wrap td { padding: .55rem .7rem; }
         #adminPropertyForm > .card { padding: 1.1rem; margin-bottom: .9rem; }
+        #adminPropertyForm > details.private-expose-card { padding: 0; }
+        #adminPropertyForm > details.private-expose-card > summary {
+            min-height: 44px;
+            padding: 1.1rem;
+            color: #555;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        #adminPropertyForm > details.private-expose-card[open] > summary {
+            border-bottom: 1px solid #e8ecf0;
+        }
+        .private-expose-summary { color: #64748b; font-size: .82rem; font-weight: 400; }
+        .private-expose-fields { padding: 1.1rem; }
         #adminPropertyForm .form-group { min-width: 0; margin-bottom: .55rem; }
         #adminPropertyForm .publish-required-mark { color: #b42318; font-weight: 700; }
         #adminPropertyForm [data-residential-energy-only][hidden] { display: none !important; }
@@ -638,7 +651,7 @@ $pageTitle = $action === 'list' ? 'Immobilien' : ($action === 'new' ? 'Neue Immo
     $newContacts = (int)$pdo->query("SELECT COUNT(*) FROM contact_inquiries WHERE status='new'")->fetchColumn();
     require __DIR__ . '/_sidebar.php';
     ?>
-    <div class="main">
+    <div class="main admin-main" id="admin-main" role="main" tabindex="-1">
         <header class="topbar">
             <div class="topbar-title">
                 <?= $action === 'new' ? 'Neue Immobilie' : ($action === 'edit' ? 'Immobilie bearbeiten' : 'Immobilien') ?>
@@ -1002,8 +1015,12 @@ $pageTitle = $action === 'list' ? 'Immobilien' : ($action === 'new' ? 'Neue Immo
                         <p class="form-hint">Im Inserat und auf der Karte erscheinen nur Ort und PLZ. Die genaue Adresse steht im persönlich angeforderten Exposé, sofern sie hier eingetragen ist. Die Lagebeschreibung ist öffentlich.</p>
                     </div>
 
-                    <div class="card">
-                        <h2 style="margin:0 0 1rem;font-size:1rem;color:#555;">Private Exposé-Daten</h2>
+                    <details class="card private-expose-card" <?= (!empty($existingPrivateExpose) || $postedFormData) ? 'open' : '' ?>>
+                        <summary>
+                            Private Exposé-Daten
+                            <span class="private-expose-summary">Optional – nur für angeforderte Exposés</span>
+                        </summary>
+                        <div class="private-expose-fields">
                         <p class="form-help">Diese Angaben werden nicht in der öffentlichen Immobilien-API ausgegeben. Private Dokumente liegen außerhalb des Webroots; Exposé-Downloadlinks sind signiert und sieben Tage gültig. Links können vom Empfänger weitergegeben werden, daher nur erforderliche Unterlagen aufnehmen.</p>
                         <div class="form-row three">
                             <div class="form-group">
@@ -1054,7 +1071,8 @@ $pageTitle = $action === 'list' ? 'Immobilien' : ($action === 'new' ? 'Neue Immo
                         <div class="form-group"><label>Modernisierungs- und Sanierungshistorie</label><textarea name="modernization_history" rows="4"><?= htmlspecialchars((string)($existingPrivateExpose['modernization_history'] ?? '')) ?></textarea></div>
                         <div class="form-group"><label>Raum- und Nutzungsdetails</label><textarea name="room_details" rows="4"><?= htmlspecialchars((string)($existingPrivateExpose['room_details'] ?? '')) ?></textarea></div>
                         <div class="form-group"><label>Ausrichtung / Garten</label><input type="text" name="garden_orientation" value="<?= htmlspecialchars((string)($existingPrivateExpose['garden_orientation'] ?? '')) ?>"></div>
-                    </div>
+                        </div>
+                    </details>
 
                     <div class="card" id="upload-card">
                         <h2 style="margin:0 0 1rem;font-size:1rem;color:#555;">Bilder &amp; Video</h2>

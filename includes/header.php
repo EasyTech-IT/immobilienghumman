@@ -104,7 +104,7 @@ function nav_class(string $id, string $active): string
 
     <link rel="stylesheet" href="<?= BASE ?>/Montserrat.css?v=<?= (int)@filemtime(__DIR__ . '/../Montserrat.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <link rel="stylesheet" href="<?= BASE ?>/immobilien-styles.css">
+    <link rel="stylesheet" href="<?= BASE ?>/immobilien-styles.css?v=<?= (int)@filemtime(__DIR__ . '/../immobilien-styles.css') ?>">
     <link rel="stylesheet" href="<?= BASE ?>/premium.css?v=<?= (int)@filemtime(__DIR__ . '/../premium.css') ?>">
     <?= $extraHead ?>
     <script>
@@ -113,6 +113,7 @@ function nav_class(string $id, string $active): string
     </script>
 </head>
 
+<body>
 <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
 
 <!-- Header Navigation -->
@@ -207,8 +208,8 @@ function nav_class(string $id, string $active): string
 
             <!-- Nav Actions -->
             <div class="nav-contacts">
-                <a href="<?= BASE ?>/analyse-beratung" class="btn-nav-cta">
-                    <i class="fas fa-calculator"></i> Jetzt bewerten
+                <a href="<?= BASE ?>/immobilien-angebote" class="btn-nav-cta">
+                    <i class="fas fa-house"></i> Angebote ansehen
                 </a>
                 <a href="https://wa.me/4916098787878" class="contact-icon whatsapp" target="_blank" rel="noopener noreferrer" title="WhatsApp">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -222,7 +223,6 @@ function nav_class(string $id, string $active): string
         </div>
     </nav>
 </header>
-<div id="main-content" tabindex="-1"></div>
 
 <!-- WhatsApp Floating Button -->
 <div class="whatsapp-float">
@@ -455,3 +455,5 @@ function nav_class(string $id, string $active): string
         }
     })();
 </script>
+
+<main id="main-content" tabindex="-1">

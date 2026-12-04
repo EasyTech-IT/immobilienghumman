@@ -66,7 +66,7 @@ $extraHead = '<meta name="referrer" content="no-referrer">';
 $activeNav = '';
 require_once __DIR__ . '/includes/header.php';
 ?>
-<main style="padding:9rem 1rem 4rem;background:#f4f6f9;min-height:60vh;">
+<div style="padding:9rem 1rem 4rem;background:#f4f6f9;min-height:60vh;">
     <div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:2.2rem 1.6rem;text-align:center;">
         <h1 style="font-size:1.5rem;margin:0 0 .8rem;color:#1a3a5c;"><?= htmlspecialchars($headline, ENT_QUOTES) ?></h1>
         <p style="color:#374151;line-height:1.7;margin:0 0 1.5rem;"><?= htmlspecialchars($text, ENT_QUOTES) ?></p>
@@ -80,5 +80,5 @@ require_once __DIR__ . '/includes/header.php';
             <a href="<?= BASE ?>/immobilien-angebote">Aktuelle Immobilien ansehen</a>
         <?php endif; ?>
     </div>
-</main>
+</div>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -75,7 +75,7 @@ $activePage = 'flyer';
 </head>
 <body>
 <?php require __DIR__ . '/_sidebar.php'; ?>
-<main class="main">
+<main class="main admin-main" id="admin-main" tabindex="-1">
     <header class="topbar flyer-topbar">
         <div class="topbar-title">Immobilien-Flyer</div>
         <a class="btn btn-outline btn-sm" href="<?= $e(BASE) ?>/admin/properties.php">

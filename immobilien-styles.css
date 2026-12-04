@@ -246,11 +246,11 @@ img {
 }
 
 .text-brand-link {
-    color: #336699;
+    color: var(--primary-color);
 }
 
 .text-brand-icon {
-    color: #336699;
+    color: var(--primary-color);
 }
 
 .text-muted-note {
@@ -1793,8 +1793,8 @@ img {
 .service-card.primary:hover,
 .service-card.secondary:hover {
     transform: translateY(-12px) scale(1.02);
-    box-shadow: 0 20px 40px rgba(51, 102, 153, 0.25);
-    border-color: #336699;
+    box-shadow: 0 20px 40px rgba(48, 112, 160, 0.25);
+    border-color: var(--primary-color);
 }
 
 .service-card.primary:hover {
@@ -1805,7 +1805,7 @@ img {
     position: absolute;
     top: -10px;
     right: -10px;
-    background: linear-gradient(135deg, #336699, #4a7cb8);
+    background: linear-gradient(135deg, var(--primary-color), #4a7cb8);
     color: white;
     width: 40px;
     height: 40px;
@@ -1845,7 +1845,7 @@ img {
 }
 
 .feature-tag {
-    background: linear-gradient(135deg, #336699, #4a7cb8);
+    background: linear-gradient(135deg, var(--primary-color), #4a7cb8);
     color: white;
     padding: 6px 12px;
     border-radius: 20px;
@@ -1878,7 +1878,7 @@ img {
 }
 
 .service-flow-text strong {
-    color: #336699;
+    color: var(--primary-color);
     font-weight: 700;
 }
 
@@ -3875,7 +3875,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .reveal {
-        transition: none !important;
+        transition-property: color, background-color, border-color, box-shadow !important;
+        transition-duration: .12s !important;
         transform: none !important;
         filter: none !important;
         opacity: 1 !important;
@@ -3889,7 +3890,7 @@ body {
 }
 
 .faq-page-section .section-title {
-    color: #336699;
+    color: var(--primary-color);
     font-size: 2.1rem;
     font-weight: 700;
     margin-bottom: 2.2rem;
@@ -3906,8 +3907,8 @@ body {
 
 .faq-tab {
     background: #fff;
-    color: #336699;
-    border: 2px solid #336699;
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
     border-radius: 2rem 2rem 0 0;
     padding: 0.7rem 2.2rem;
     font-size: 1.08rem;
@@ -3920,7 +3921,7 @@ body {
 
 .faq-tab.active,
 .faq-tab:focus {
-    background: linear-gradient(90deg, #336699 60%, #5a8dc6 100%);
+    background: linear-gradient(90deg, var(--primary-color) 60%, #5a8dc6 100%);
     color: #fff;
     border-color: #5a8dc6;
 }
@@ -3972,7 +3973,7 @@ body {
     background: none;
     border: none;
     outline: none;
-    color: #336699;
+    color: var(--primary-color);
     font-size: 1.13rem;
     font-weight: 700;
     padding: 1.1rem 1.5rem 1.1rem 1.2rem;
@@ -3998,14 +3999,14 @@ body {
 
 .faq-item.open .faq-icon {
     transform: rotate(45deg);
-    color: #336699;
+    color: var(--primary-color);
 }
 
 .faq-answer {
     max-height: 0;
     overflow: hidden;
     background: #f7f9fc;
-    color: #336699;
+    color: var(--primary-color);
     font-size: 1.04rem;
     font-weight: 400;
     padding: 0 1.5rem;

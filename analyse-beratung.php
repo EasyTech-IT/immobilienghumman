@@ -12,7 +12,7 @@ $flows = analyse_flows();
 $escape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 ?>
 
-<main class="analysis-page" id="analyser">
+<div class="analysis-page" id="analyser">
     <div class="analysis-shell">
         <div class="analysis-heading">
             <div>
@@ -163,6 +163,6 @@ $escape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF
             </div>
         </section>
     </div>
-</main>
+</div>
 <script src="<?= BASE ?>/js/analyse-beratung.js?v=<?= (int)filemtime(__DIR__ . '/js/analyse-beratung.js') ?>" defer></script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

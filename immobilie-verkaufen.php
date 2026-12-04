@@ -11,7 +11,7 @@ $extraHead = '<link rel="stylesheet" href="' . BASE . '/immobilie-verkaufen.css?
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<main class="seller-page">
+<div class="seller-page">
     <section class="seller-hero">
         <div class="seller-container seller-hero-grid">
             <div class="seller-hero-copy">
@@ -158,6 +158,6 @@ require_once __DIR__ . '/includes/header.php';
             </a>
         </div>
     </section>
-</main>
+</div>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

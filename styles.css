@@ -6,7 +6,7 @@
 /* CSS Variables for Design System */
 :root {
     /* Brand Colors (based on logo) */
-    --primary-color: #336699;
+    --primary-color: #3070a0;
     /* Blau - Buttons, Links, Akzente */
     --secondary-color: #000000;
     /* Schwarz - Texte, Überschriften */
@@ -2253,10 +2253,18 @@ body {
 
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-    * {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    .reveal,
+    .reveal-left,
+    .reveal-right {
+        animation: none !important;
+        transition-property: color, background-color, border-color, box-shadow !important;
+        transition-duration: .12s !important;
+        opacity: 1 !important;
+        transform: none !important;
     }
 }
 

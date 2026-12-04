@@ -3450,7 +3450,8 @@ html, body {
   .reveal,
   .reveal-left,
   .reveal-right {
-    transition: none !important;
+    transition-property: color, background-color, border-color, box-shadow !important;
+    transition-duration: .12s !important;
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -4125,9 +4126,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .hero-stat-google { min-height: 44px; }
 .hero-trust-badges { margin-top: 1.5rem; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-fadeInUp, .hero-premium *, .btn-hero-primary, .btn-hero-secondary {
+  .animate-fadeInUp, .hero-premium * {
     animation: none !important;
-    transition: none !important;
+  }
+  .hero-premium a, .hero-premium button {
+    transition-property: color, background-color, border-color, box-shadow !important;
+    transition-duration: .12s !important;
   }
   #heroParticles { display: none; }
 }
@@ -4154,10 +4158,21 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .skip-link:focus { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .reveal, .reveal-left, .reveal-right {
+    animation: none !important;
+    transition-property: color, background-color, border-color, box-shadow !important;
+    transition-duration: .12s !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .svc-card:hover .svc-card-icon,
+  .featured-card:hover .featured-card-img img {
+    transform: none !important;
+    transition: none !important;
+  }
+  .svc-card, .featured-card {
+    transition-property: color, background-color, border-color, box-shadow !important;
+    transition-duration: .12s !important;
   }
 }
 /* Homepage: ZielgrÃ¶ÃŸen â‰¥ 44 pt fÃ¼r Slider, FAQ und Tabs */
@@ -4178,8 +4193,8 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
 /* â”€â”€ Hero (hx): hell, linksbÃ¼ndig, mit aktuellen Angeboten â”€â”€ */
 .hx {
   position: relative; isolation: isolate; overflow: hidden;
-  display: flex; align-items: center;
-  min-height: min(610px, 86vh);
+  display: flex; align-items: center; box-sizing: border-box;
+  min-height: 100vh; min-height: 100svh;
   padding: clamp(5.5rem, 8vw, 6.5rem) 0 clamp(2.5rem, 4vw, 3.5rem);
   background: linear-gradient(135deg, #f6faff 0%, #e3eef8 100%);
 }
@@ -4278,7 +4293,7 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
 .hx-cta:focus-visible, .hx-play:focus-visible, .hx-rating:focus-visible, .hx-scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 1023px) {
-  .hx { min-height: 0; padding: 6rem 0 1.5rem; }
+  .hx { align-items: flex-start; padding: 6rem 0 1.5rem; }
   .hx::before { inset: 0; opacity: 1; background-position: 72% center; -webkit-mask-image: none; mask-image: none; }
   .hx::after { width: 100%; background: linear-gradient(180deg, rgba(246,250,255,0.94) 0%, rgba(246,250,255,0.83) 45%, rgba(246,250,255,0.25) 100%); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
   .hx-wrap { grid-template-columns: 1fr; gap: 1rem; padding: 0 1.25rem; }
@@ -4307,7 +4322,11 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
 }
 @media (prefers-reduced-motion: reduce) {
   .hx-copy > *, .hx-scroll { animation: none; }
-  .hx-slide, .hx-dot::after, .hx-cta, .hx-play, .hx-seals img { transition: none; }
+  .hx-slide, .hx-dot::after, .hx-seals img { transition: none; }
+  .hx-cta, .hx-play {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: .12s;
+  }
   .hx-cta, .hx-play, .hx-seals img { transform: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) { .hx::after { -webkit-backdrop-filter: none; backdrop-filter: none; } }

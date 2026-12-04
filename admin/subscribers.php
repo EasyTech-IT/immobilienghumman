@@ -65,7 +65,7 @@ $labels = ['confirmed' => 'Bestätigt', 'pending' => 'Ausstehend', 'unsubscribed
     $newContacts = (int)$pdo->query("SELECT COUNT(*) FROM contact_inquiries WHERE status='new'")->fetchColumn();
     require __DIR__ . '/_sidebar.php';
     ?>
-    <div class="main">
+    <div class="main admin-main" id="admin-main" role="main" tabindex="-1">
         <header class="topbar">
             <div class="topbar-title"><i class="fa fa-bell" style="margin-right:.4rem"></i> Abonnenten</div>
             <div class="topbar-meta">

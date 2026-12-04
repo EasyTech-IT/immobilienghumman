@@ -1,3 +1,5 @@
+</main>
+
 <!-- Premium Footer -->
 <footer class="footer-premium">
     <div class="container">
@@ -112,8 +114,8 @@
     <a href="<?= BASE ?>/immobilien-angebote" class="mbn-item <?= in_array($cur, ['immobilien-angebote.php', 'immobilien-uebersicht.php', 'property-detail.php']) ? 'active' : '' ?>">
         <i class="fas fa-building"></i><span>Angebote</span>
     </a>
-    <a href="<?= BASE ?>/analyse-beratung" class="mbn-item mbn-center <?= $cur === 'analyse-beratung.php' ? 'active' : '' ?>">
-        <i class="fas fa-chart-line"></i><span>Analyse</span>
+    <a href="<?= BASE ?>/immobilie-verkaufen" class="mbn-item mbn-center <?= $cur === 'immobilie-verkaufen.php' ? 'active' : '' ?>">
+        <i class="fas fa-handshake"></i><span>Verkaufen</span>
     </a>
     <a href="tel:+4916098787878" class="mbn-item">
         <i class="fas fa-phone"></i><span>Anrufen</span>

@@ -241,7 +241,7 @@ $propCount    = (int)$pdo->query('SELECT COUNT(*) FROM properties')->fetchColumn
     $newContacts = $newInquiries;
     require __DIR__ . '/_sidebar.php';
     ?>
-    <div class="main">
+    <div class="main admin-main" id="admin-main" role="main" tabindex="-1">
         <header class="topbar">
             <div class="topbar-title"><i class="fa fa-gear" style="margin-right:.4rem"></i> Einstellungen</div>
             <div class="topbar-meta">

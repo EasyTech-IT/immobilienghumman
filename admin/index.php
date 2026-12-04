@@ -558,44 +558,13 @@ $contactCount = (int)($inquiryStats['total_inq'] ?? 0);
 
 <body>
 
-    <!-- ══ Sidebar ══ -->
-    <aside class="sidebar">
-        <div class="sidebar-logo">
-            <img src="<?= SITE_LOGO ?>" alt="<?= htmlspecialchars(SITE_NAME) ?>">
-            <div class="site-name">Admin-Bereich</div>
-        </div>
-        <nav>
-            <div class="nav-section-label">Hauptmenü</div>
-            <a href="<?= BASE ?>/admin/index.php" class="nav-item active">
-                <i class="fa fa-gauge nav-fa"></i> Dashboard
-            </a>
-            <a href="<?= BASE ?>/admin/properties.php" class="nav-item">
-                <i class="fa fa-house nav-fa"></i> Immobilien
-                <span style="margin-left:auto;font-size:.75rem;color:rgba(255,255,255,.4)"><?= $propCount ?></span>
-            </a>
-            <a href="<?= BASE ?>/admin/inquiries.php" class="nav-item">
-                <i class="fa fa-envelope nav-fa"></i> Anfragen
-                <?php if ($newContacts > 0): ?>
-                    <span class="nav-badge"><?= $newContacts ?></span>
-                <?php endif; ?>
-            </a>
-            <div class="nav-section-label" style="margin-top:.5rem">Einstellungen</div>
-            <a href="<?= BASE ?>/admin/settings.php" class="nav-item">
-                <i class="fa fa-gear nav-fa"></i> Einstellungen
-            </a>
-            <a href="<?= BASE ?>/" target="_blank" rel="noopener" class="nav-item">
-                <i class="fa fa-arrow-up-right-from-square nav-fa"></i> Website öffnen
-            </a>
-        </nav>
-        <div class="sidebar-footer">
-            <a href="<?= BASE ?>/admin/logout.php" class="nav-item">
-                <i class="fa fa-right-from-bracket nav-fa"></i> Abmelden
-            </a>
-        </div>
-    </aside>
+    <?php
+    $activePage = 'dashboard';
+    require __DIR__ . '/_sidebar.php';
+    ?>
 
     <!-- ══ Main ══ -->
-    <div class="main">
+    <div class="main admin-main" id="admin-main" role="main" tabindex="-1">
         <!-- Top Bar -->
         <header class="topbar">
             <div class="topbar-title">Dashboard</div>

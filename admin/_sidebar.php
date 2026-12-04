@@ -56,6 +56,29 @@ $newContacts = $newContacts ?? 0;
         overflow-y: auto;
     }
 
+    .admin-skip-link {
+        position: fixed;
+        top: .75rem;
+        left: .75rem;
+        z-index: 200;
+        padding: .75rem 1rem;
+        color: var(--navy);
+        background: var(--white);
+        border: 2px solid var(--navy);
+        border-radius: 6px;
+        text-decoration: none;
+        transform: translateY(-200%);
+    }
+
+    .admin-skip-link:focus {
+        transform: none;
+    }
+
+    .admin-main:focus {
+        outline: 3px solid var(--accent);
+        outline-offset: -3px;
+    }
+
     .sidebar-logo {
         padding: 1.5rem 1.25rem;
         border-bottom: 1px solid rgba(255, 255, 255, .1);
@@ -415,15 +438,87 @@ $newContacts = $newContacts ?? 0;
 
     @media (max-width: 600px) {
         :root {
-            --sidebar-w: 0px;
+            --sidebar-w: 100%;
         }
 
         .sidebar {
+            top: auto;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+            flex-direction: row;
+            align-items: stretch;
+            padding-bottom: env(safe-area-inset-bottom);
+            border-top: 1px solid rgba(255, 255, 255, .15);
+        }
+
+        .sidebar-logo,
+        .nav-section-label {
             display: none;
+        }
+
+        .sidebar nav {
+            display: flex;
+            min-width: 0;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            padding: 0;
+            scrollbar-width: thin;
+        }
+
+        .sidebar nav::-webkit-scrollbar {
+            height: 3px;
+        }
+
+        .sidebar nav::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, .4);
+        }
+
+        .nav-item {
+            position: relative;
+            flex: 0 0 74px;
+            min-height: 64px;
+            flex-direction: column;
+            justify-content: center;
+            gap: .3rem;
+            padding: .45rem .25rem;
+            border-left: 0;
+            border-top: 3px solid transparent;
+            font-size: .65rem;
+            line-height: 1.15;
+            text-align: center;
+        }
+
+        .nav-item.active {
+            border-left-color: transparent;
+            border-top-color: var(--accent);
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: .2rem;
+            right: .3rem;
+            margin: 0;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            flex: 0 0 64px;
+            padding: 0;
+            border-top: 0;
+            border-left: 1px solid rgba(255, 255, 255, .15);
+        }
+
+        .sidebar-footer .nav-item {
+            width: 100%;
+            flex: 1;
         }
 
         .main {
             margin-left: 0;
+            padding-bottom: calc(64px + env(safe-area-inset-bottom));
         }
 
         .content {
@@ -436,42 +531,43 @@ $newContacts = $newContacts ?? 0;
     }
 </style>
 
+<a class="admin-skip-link" href="#admin-main">Zum Inhalt springen</a>
 <aside class="sidebar">
     <div class="sidebar-logo">
         <img src="<?= SITE_LOGO ?>" alt="<?= htmlspecialchars(SITE_NAME) ?>">
         <div class="site-name">Admin-Bereich</div>
     </div>
-    <nav>
+    <nav aria-label="Admin-Bereich">
         <div class="nav-section-label">Hauptmenü</div>
-        <a href="<?= BASE ?>/admin/index.php" class="nav-item <?= $activePage === 'dashboard' ? 'active' : '' ?>">
-            <i class="fa fa-gauge"></i> Dashboard
+        <a href="<?= BASE ?>/admin/index.php" class="nav-item <?= $activePage === 'dashboard' ? 'active' : '' ?>" <?= $activePage === 'dashboard' ? 'aria-current="page"' : '' ?>>
+            <i class="fa fa-gauge" aria-hidden="true"></i> Dashboard
         </a>
-        <a href="<?= BASE ?>/admin/properties.php" class="nav-item <?= $activePage === 'properties' ? 'active' : '' ?>">
-            <i class="fa fa-house"></i> Immobilien
+        <a href="<?= BASE ?>/admin/properties.php" class="nav-item <?= $activePage === 'properties' ? 'active' : '' ?>" <?= $activePage === 'properties' ? 'aria-current="page"' : '' ?>>
+            <i class="fa fa-house" aria-hidden="true"></i> Immobilien
         </a>
-        <a href="<?= BASE ?>/admin/flyer.php" class="nav-item <?= $activePage === 'flyer' ? 'active' : '' ?>">
-            <i class="fa fa-image"></i> Immobilien-Flyer
+        <a href="<?= BASE ?>/admin/flyer.php" class="nav-item <?= $activePage === 'flyer' ? 'active' : '' ?>" <?= $activePage === 'flyer' ? 'aria-current="page"' : '' ?>>
+            <i class="fa fa-image" aria-hidden="true"></i> Immobilien-Flyer
         </a>
-        <a href="<?= BASE ?>/admin/inquiries.php" class="nav-item <?= $activePage === 'inquiries' ? 'active' : '' ?>">
-            <i class="fa fa-envelope"></i> Anfragen
+        <a href="<?= BASE ?>/admin/inquiries.php" class="nav-item <?= $activePage === 'inquiries' ? 'active' : '' ?>" <?= $activePage === 'inquiries' ? 'aria-current="page"' : '' ?>>
+            <i class="fa fa-envelope" aria-hidden="true"></i> Anfragen
             <?php if ($newContacts > 0): ?>
                 <span class="nav-badge"><?= (int)$newContacts ?></span>
             <?php endif; ?>
         </a>
-        <a href="<?= BASE ?>/admin/subscribers.php" class="nav-item <?= $activePage === 'subscribers' ? 'active' : '' ?>">
-            <i class="fa fa-bell"></i> Abonnenten
+        <a href="<?= BASE ?>/admin/subscribers.php" class="nav-item <?= $activePage === 'subscribers' ? 'active' : '' ?>" <?= $activePage === 'subscribers' ? 'aria-current="page"' : '' ?>>
+            <i class="fa fa-bell" aria-hidden="true"></i> Abonnenten
         </a>
         <div class="nav-section-label" style="margin-top:.5rem">Einstellungen</div>
-        <a href="<?= BASE ?>/admin/settings.php" class="nav-item <?= $activePage === 'settings' ? 'active' : '' ?>">
-            <i class="fa fa-gear"></i> Einstellungen
+        <a href="<?= BASE ?>/admin/settings.php" class="nav-item <?= $activePage === 'settings' ? 'active' : '' ?>" <?= $activePage === 'settings' ? 'aria-current="page"' : '' ?>>
+            <i class="fa fa-gear" aria-hidden="true"></i> Einstellungen
         </a>
         <a href="<?= BASE ?>/" target="_blank" rel="noopener" class="nav-item">
-            <i class="fa fa-arrow-up-right-from-square"></i> Website öffnen
+            <i class="fa fa-arrow-up-right-from-square" aria-hidden="true"></i> Website öffnen
         </a>
     </nav>
     <div class="sidebar-footer">
         <a href="<?= BASE ?>/admin/logout.php" class="nav-item">
-            <i class="fa fa-right-from-bracket"></i> Abmelden
+            <i class="fa fa-right-from-bracket" aria-hidden="true"></i> Abmelden
         </a>
     </div>
 </aside>
