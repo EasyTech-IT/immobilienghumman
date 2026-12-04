@@ -146,6 +146,8 @@ async function main() {
     ids['flyer-year'].value = '1998';
     ids['flyer-availability'].value = 'Sofort';
     ids['flyer-email'].value = 'info@example.test';
+    ids['flyer-whatsapp'].value = '+49 160 5551234';
+    ids['flyer-phone'].value = '0160 98787878';
     ids['flyer-site'].value = 'example.test';
     ids['flyer-property-type'].value = 'Einfamilienhaus';
     ids['flyer-price'].value = '450.000 €';
@@ -153,9 +155,15 @@ async function main() {
     ids['flyer-features'].handlers.input();
     await flush();
     assert.strictEqual(ids['flyer-download'].disabled, false);
-    for (const text of ['Sechs', '1998', 'Sofort', 'info@example.test', 'example.test', 'Exposé ansehen', '450.000 €', 'Interesse an diesem Haus?']) {
+    for (const text of ['Sechs', '1998', 'Sofort', 'info@example.test', '+49 160 5551234', '0160 98787878', 'example.test', 'Exposé ansehen', '450.000 €', 'Interesse an dieser Immobilie?']) {
         assert.ok(drawnText.includes(text), text + ' fehlt im Flyer');
     }
+    assert.ok(drawnText.join(' ').includes('Kontaktieren Sie uns für weitere Informationen oder einen Besichtigungstermin.'));
+    assert.strictEqual(drawnText.filter(text => text === 'info@example.test').length, 2);
+    assert.strictEqual(drawnText.filter(text => text === '0160 98787878').length, 2);
+    assert.strictEqual(drawnText.filter(text => text === 'example.test').length, 2);
+    assert.strictEqual(drawnText.filter(text => text === '+49 160 5551234').length, 1);
+    assert.ok(!drawnText.includes('Ghumman'));
 
     ids['flyer-property-status'].value = 'sold';
     drawnText.length = 0;

@@ -280,7 +280,7 @@
         ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, x, y, w, h);
     }
 
-    function lines(text, x, y, width, lineHeight, maxLines) {
+    function lines(text, x, y, width, lineHeight, maxLines, label) {
         const words = text.trim().split(/\s+/).filter(Boolean);
         const output = [];
         let line = '';
@@ -294,9 +294,15 @@
             }
         }
         if (line) output.push(line);
+        if (label && output.length > maxLines) {
+            throw new Error(label + ' ist zu lang für den Flyer. Bitte kürzen Sie die Angabe.');
+        }
         const visible = output.slice(0, maxLines);
         if (output.length > maxLines) visible[maxLines - 1] += '…';
         visible.forEach((value, i) => {
+            if (label && ctx.measureText(value).width > width) {
+                throw new Error(label + ' passt nicht in den Flyer. Bitte kürzen Sie die Angabe.');
+            }
             while (ctx.measureText(value).width > width && value.length > 1) value = value.slice(0, -2) + '…';
             ctx.fillText(value, x, y + i * lineHeight);
         });
@@ -354,8 +360,11 @@
         ctx.lineJoin = 'round';
         ctx.beginPath();
         if (type === 'area') {
-            ctx.rect(x + 3, y + 3, 20, 20);
-            ctx.moveTo(x + 7, y + 19); ctx.lineTo(x + 19, y + 7);
+            ctx.moveTo(x + 2, y + 12); ctx.lineTo(x + 13, y + 3); ctx.lineTo(x + 24, y + 12);
+            ctx.moveTo(x + 5, y + 11); ctx.lineTo(x + 5, y + 22); ctx.lineTo(x + 21, y + 22);
+            ctx.lineTo(x + 21, y + 11);
+            ctx.moveTo(x + 11, y + 22); ctx.lineTo(x + 11, y + 15); ctx.lineTo(x + 15, y + 15);
+            ctx.lineTo(x + 15, y + 22);
         } else if (type === 'location') {
             ctx.arc(x + 12, y + 10, 8, Math.PI, 0);
             ctx.lineTo(x + 12, y + 26);
@@ -459,15 +468,6 @@
         visible.forEach((value, index) => ctx.fillText(value, x, y + index * lineHeight));
     }
 
-    function interestHeading(type) {
-        const value = type.toLocaleLowerCase('de-DE');
-        if (/grundst(ü|u)ck/.test(value)) return 'Interesse an diesem Grundstück?';
-        if (/wohnung|apartment|appartement/.test(value)) return 'Interesse an dieser Wohnung?';
-        if (/doppelhaushälfte|reihenhaus|einfamilienhaus|mehrfamilienhaus|haus/.test(value)) return 'Interesse an diesem Haus?';
-        if (/gewerbe|büro|laden|halle|praxis/.test(value)) return 'Interesse an dieser Gewerbeimmobilie?';
-        return 'Interesse an dieser Immobilie?';
-    }
-
     function drawArrow(x, y, width) {
         ctx.save();
         ctx.strokeStyle = '#2877d5';
@@ -542,19 +542,17 @@
                 ['rooms', inputs.rooms.value.trim(), 'Zimmer', ''],
                 ['availability', propertyStatus === 'available' ? inputs.availability.value.trim() : (statusLabels[propertyStatus] || 'Nicht verfügbar'), 'Verfügbarkeit', ''],
                 ['year', inputs.year.value.trim(), 'Baujahr', '']
-            ].filter(fact => fact[1]);
+            ];
 
             // Ruhige, hochwertige Grundfläche mit dezenten Markenakzenten.
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, 1080, h);
-            ctx.fillStyle = '#12345b';
-            ctx.fillRect(0, 0, 1080, u(8));
             ctx.fillStyle = '#f3f8ff';
             ctx.beginPath();
             ctx.moveTo(820, 0); ctx.lineTo(1080, 0); ctx.lineTo(1080, u(230));
             ctx.lineTo(930, u(160)); ctx.closePath(); ctx.fill();
 
-            // Markenheader: Logo und Unternehmensname deutlich präsenter.
+            // Markenheader mit Original-Logo und ruhiger Vertrauenszeile.
             const headerY = u(20);
             if (logo) {
                 const logoH = u(76);
@@ -568,10 +566,6 @@
                 ctx.font = `800 ${fs(27)}px Montserrat, sans-serif`;
                 ctx.textAlign = 'center'; ctx.fillText('GI', 94, headerY + u(44)); ctx.textAlign = 'left';
             }
-            ctx.fillStyle = '#12345b';
-            ctx.font = `800 ${fs(29)}px Montserrat, sans-serif`;
-            ctx.fillText('Ghumman', 170, headerY + u(34));
-            ctx.fillText('Immobilien', 170, headerY + u(66));
             ctx.fillStyle = '#173b63';
             ctx.font = `600 ${fs(13)}px Montserrat, sans-serif`;
             ctx.textAlign = 'right';
@@ -612,11 +606,13 @@
             }
             if (title) {
                 ctx.fillStyle = '#12345b'; ctx.font = `800 ${fs(43)}px Montserrat, sans-serif`;
-                lines(title, 58, photoY + u(178), 570, u(51), 3);
+                lines(title, 58, photoY + u(178), 570, u(51), 3, 'Überschrift');
             }
             if (location) {
                 ctx.fillStyle = '#183d63'; ctx.font = `600 ${fs(21)}px Montserrat, sans-serif`;
-                lines(location, 60, photoY + photoH - u(45), 565, u(27), 2);
+                const locationHeight = lines(location, 60, photoY + photoH - u(45), 565, u(27), 2, 'Ort oder Stadtteil');
+                const accentY = Math.min(photoY + photoH - u(10), photoY + photoH - u(45) + locationHeight + u(5));
+                ctx.fillStyle = '#2877d5'; rounded(60, accentY, 70, u(5), u(3)); ctx.fill();
             }
             if (price) {
                 const priceWidth = 270, priceHeight = u(66);
@@ -643,11 +639,23 @@
                     ctx.strokeStyle = '#a8bfd5'; ctx.lineWidth = 1.2;
                     ctx.beginPath(); ctx.moveTo(x, factY + u(22)); ctx.lineTo(x, factY + factHeight - u(22)); ctx.stroke();
                 }
+                if (!fact[1]) return;
                 const center = x + width / 2;
                 icon(fact[0], center - 13, factY + u(17), '#164a83');
-                ctx.textAlign = 'center'; ctx.fillStyle = '#12345b';
+                ctx.textAlign = 'center';
                 ctx.font = `800 ${fs(26)}px Montserrat, sans-serif`;
-                lines(fact[1] + fact[3], center, factY + u(77), width - 28, u(29), 1);
+                const factValue = fact[1] + fact[3];
+                if (fact[0] === 'availability' && propertyStatus === 'available') {
+                    const pillWidth = Math.min(width - 18, ctx.measureText(factValue).width + u(30));
+                    ctx.fillStyle = '#dff1e3';
+                    rounded(center - pillWidth / 2, factY + u(67), pillWidth, u(34), u(17));
+                    ctx.fill();
+                    ctx.fillStyle = '#214b3a';
+                    lines(factValue, center, factY + u(90), pillWidth - u(18), u(29), 1, 'Verfügbarkeit');
+                } else {
+                    ctx.fillStyle = '#12345b';
+                    lines(factValue, center, factY + u(77), width - 28, u(29), 1, fact[2]);
+                }
                 ctx.fillStyle = '#294b6b'; ctx.font = `500 ${fs(16)}px Montserrat, sans-serif`;
                 ctx.fillText(fact[2], center, factY + u(108));
                 ctx.textAlign = 'left';
@@ -676,7 +684,6 @@
 
             // Zwei-Spalten-Objektbereich: Beschreibung links, Ausstattung als grüne Chips rechts.
             const detailsY = galleryY + galleryH + u(35);
-            const detailsBottom = u(1120);
             const leftX = 25, leftW = 465, rightX = 520, rightW = 535;
             ctx.fillStyle = '#12345b'; ctx.font = `800 ${fs(27)}px Montserrat, sans-serif`;
             icon('location', leftX, detailsY - u(2), '#164a83');
@@ -684,17 +691,17 @@
             ctx.fillStyle = '#173f66'; ctx.font = `700 ${fs(19)}px Montserrat, sans-serif`;
             let detailY = detailsY + u(62);
             if (location) {
-                wrappedText(location, leftX, detailY, leftW, u(25), 2);
+                wrappedText(location, leftX, detailY, leftW, u(25), 2, 'Ort oder Stadtteil');
                 detailY += u(35);
             }
             if (extraDetails.length) {
                 ctx.fillStyle = '#526e86'; ctx.font = `500 ${fs(15)}px Montserrat, sans-serif`;
-                wrappedText(extraDetails.join('  ·  '), leftX, detailY, leftW, u(22), 2);
+                wrappedText(extraDetails.join('  ·  '), leftX, detailY, leftW, u(22), 2, 'Objektdetails');
                 detailY += u(35);
             }
             if (description) {
                 ctx.fillStyle = '#294b6b'; ctx.font = `500 ${fs(16)}px Montserrat, sans-serif`;
-                wrappedText(description, leftX, detailY, leftW, u(23), 3);
+                wrappedText(description, leftX, detailY, leftW, u(23), 3, 'Lagebeschreibung');
             }
 
             // Vertikale Trennlinie wie im Referenzdesign.
@@ -706,7 +713,7 @@
 
             // Feature-Chips fließen automatisch in die nächste Zeile und bleiben innerhalb der Spalte.
             let chipX = rightX, chipY = detailsY + u(48);
-            const chipGap = 9, chipH = u(47), maxChipX = rightX + rightW;
+            const chipGap = 9, chipH = u(58), maxChipX = rightX + rightW;
             features.forEach(feature => {
                 ctx.font = `600 ${fs(13)}px Montserrat, sans-serif`;
                 const chipW = Math.min(rightW, Math.max(115, ctx.measureText(feature).width + 52));
@@ -714,11 +721,11 @@
                 ctx.fillStyle = '#e6f4e9'; rounded(chipX, chipY, chipW, chipH, chipH / 2); ctx.fill();
                 drawCheckBadge(chipX + 11, chipY + (chipH - u(20)) / 2, u(20));
                 ctx.fillStyle = '#214b3a'; ctx.font = `600 ${fs(13)}px Montserrat, sans-serif`;
-                lines(feature, chipX + 39, chipY + u(29), chipW - 48, u(17), 1);
+                wrappedText(feature, chipX + 39, chipY + u(22), chipW - 48, u(16), 2, 'Ausstattungspunkt');
                 chipX += chipW + chipGap;
             });
 
-            // Breiter Kontakt- und QR-CTA, passend zum hochwertigen Exposé-Look.
+            // QR-CTA mit klarer Handlung; Kontaktdaten stehen ausschließlich im Footer.
             const footerY = h - u(98);
             const ctaY = footerY - u(205);
             const ctaH = u(182);
@@ -727,28 +734,27 @@
             ctx.fillStyle = 'rgba(65,139,220,.12)';
             ctx.beginPath(); ctx.moveTo(25, ctaY + ctaH); ctx.lineTo(25, ctaY + ctaH - u(40)); ctx.lineTo(80, ctaY + ctaH); ctx.closePath(); ctx.fill();
             ctx.fillStyle = '#12345b'; ctx.font = `800 ${fs(24)}px Montserrat, sans-serif`;
-            lines(interestHeading(propertyType), 60, ctaY + u(43), 410, u(29), 2);
+            lines('Interesse an dieser Immobilie?', 60, ctaY + u(43), 400, u(29), 2, 'Kontaktüberschrift');
             ctx.fillStyle = '#294b6b'; ctx.font = `500 ${fs(15)}px Montserrat, sans-serif`;
-            lines('Kontaktieren Sie uns für weitere Informationen oder einen Besichtigungstermin.', 60, ctaY + u(83), 390, u(22), 3);
+            lines('Kontaktieren Sie uns für weitere Informationen oder einen Besichtigungstermin.', 60, ctaY + u(80), 390, u(22), 3, 'Kontakttext');
 
-            // Kontaktinformationen in einer eigenen Spalte (nicht im QR-Kasten versteckt).
             ctx.strokeStyle = '#8ba9c7'; ctx.lineWidth = 1.3;
             ctx.beginPath(); ctx.moveTo(490, ctaY + u(24)); ctx.lineTo(490, ctaY + ctaH - u(24)); ctx.stroke();
             const ctaContacts = [
-                ['phone', inputs.phone.value.trim()],
-                ['email', inputs.email.value.trim()],
-                ['site', inputs.site.value.trim()]
+                ['whatsapp', inputs.whatsapp.value.trim(), 'WhatsApp'],
+                ['phone', inputs.phone.value.trim(), 'Telefon'],
+                ['email', inputs.email.value.trim(), 'E-Mail'],
+                ['site', inputs.site.value.trim(), 'Website']
             ].filter(contact => contact[1]);
-            ctaContacts.slice(0, 3).forEach(([type, value], index) => {
-                const cy = ctaY + u(43 + index * 43);
-                icon(type, 515, cy - u(18), '#164a83');
+            ctaContacts.forEach(([type, value, label], index) => {
+                const cy = ctaY + u(35 + index * 36);
+                icon(type, 510, cy - u(17), type === 'whatsapp' ? '#38a852' : '#164a83');
                 ctx.fillStyle = '#173b63';
-                ctx.font = `600 ${fs(14)}px Montserrat, sans-serif`;
-                wrappedText(value, 552, cy, 270, u(18), 2, type === 'email' ? 'E-Mail' : type === 'phone' ? 'Telefon' : 'Website');
+                contactLines(value, 547, cy, 300, 2, label, isA4);
             });
 
             const qrSize = u(104), qrX = 900, qrY = ctaY + u(33);
-            drawArrow(838, ctaY + u(65), 42);
+            drawArrow(850, ctaY + u(65), 32);
             ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(15,42,71,.10)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3;
             rounded(qrX - 10, qrY - 10, qrSize + 20, qrSize + u(43), 12); ctx.fill();
             ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
@@ -784,7 +790,7 @@
                 }
                 icon(type, x, footerY + u(30), '#ffffff');
                 ctx.fillStyle = '#ffffff'; ctx.font = `600 ${fs(13)}px Montserrat, sans-serif`;
-                wrappedText(value, x + 36, footerY + u(52), footerWidth - 48, u(18), 2, type === 'email' ? 'E-Mail' : type === 'phone' ? 'Telefon' : 'Website');
+                contactLines(value, x + 36, footerY + u(52), footerWidth - 48, 2, type === 'email' ? 'E-Mail' : type === 'phone' ? 'Telefon' : 'Website', isA4);
             });
             ready = true; download.disabled = false; print.disabled = false;
             status.textContent = 'Aktuell · Änderungen werden direkt angezeigt';
