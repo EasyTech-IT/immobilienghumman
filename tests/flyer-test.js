@@ -169,7 +169,8 @@ async function main() {
     const heroGradient = gradients.find(gradient => gradient.coordinates[0] === 25 && gradient.coordinates[2] === 1055 && gradient.coordinates[1] === gradient.coordinates[3]);
     assert.ok(heroGradient);
     assert.ok(heroGradient.stops.some(stop => stop.offset === 0.27 && stop.color.endsWith('.98)')));
-    assert.ok(heroGradient.stops.some(stop => stop.offset === 0.38 && stop.color.endsWith(',0)')), 'Bild muss rechts nach dem Übergang vollständig sichtbar sein');
+    assert.ok(heroGradient.stops.some(stop => stop.offset === 0.44 && stop.color.endsWith('.8)')), 'Textbereich soll auch ohne Schatten lesbar bleiben');
+    assert.ok(heroGradient.stops.some(stop => stop.offset === 0.58 && stop.color.endsWith(',0)')), 'Bild muss rechts nach dem Übergang vollständig sichtbar sein');
 
     images[4].checked = true;
     images[4].handlers.change();
@@ -224,6 +225,16 @@ async function main() {
         assert.ok(featurePositions.get(left).x < featurePositions.get(right).x);
         assert.strictEqual(featurePositions.get(left).y, featurePositions.get(right).y);
     }
+    ids['flyer-features'].value = 'Eins\nZwei\nDrei\nVier\nFünf';
+    drawnTextPositions.length = 0;
+    ids['flyer-features'].handlers.input();
+    await flush();
+    const oddFeatures = new Map(drawnTextPositions.map(position => [position.text, position]));
+    assert.strictEqual(oddFeatures.get('Fünf').x, (oddFeatures.get('Eins').x + oddFeatures.get('Zwei').x) / 2, 'Einzelnes Merkmal soll mittig stehen');
+    ids['flyer-features'].value = 'Eins\nZwei\nDrei\nVier\nFünf\nSechs';
+    drawnText.length = 0;
+    ids['flyer-features'].handlers.input();
+    await flush();
     const descriptionPosition = drawnTextPositions.find(position => position.text.indexOf('Moderne, helle Wohnung') === 0);
     assert.ok(descriptionPosition && Number.isFinite(descriptionPosition.y), 'Lagebeschreibung muss unter den Objektdetails gerendert werden');
     assert.ok(drawnText.join(' ').includes('Scannen Sie den QR-Code für weitere Bilder'));
@@ -279,8 +290,7 @@ async function main() {
     assert.ok(wrappedTitle.length > 1 && wrappedSubtitle);
     assert.ok(wrappedTitle.some(entry => entry.x + 7 * entry.text.length > 416), 'Überschrift soll über den blauen Übergang ins Bild reichen');
     assert.ok(wrappedSubtitle.x + 7 * wrappedSubtitle.text.length > 416, 'Untertitel soll über den blauen Übergang ins Bild reichen');
-    assert.ok(outlinedText.some(entry => entry.text === wrappedTitle[0].text && entry.color === 'rgba(212,236,252,.9)'));
-    assert.ok(outlinedText.some(entry => entry.text === wrappedSubtitle.text && entry.color === 'rgba(212,236,252,.9)'));
+    assert.ok(!outlinedText.some(entry => wrappedTitle.some(title => title.text === entry.text) || entry.text === wrappedSubtitle.text), 'Hero-Texte dürfen keine Kontur erhalten');
     assert.ok(wrappedSubtitle.y > Math.max(...wrappedTitle.map(entry => entry.y)), 'Untertitel darf den mehrzeiligen Titel nicht überlappen');
     ids['flyer-title'].value = 'W'.repeat(80);
     ids['flyer-title'].handlers.input();
@@ -362,8 +372,14 @@ async function main() {
         !path.some(segment => segment.method === 'arc')
     ), 'Die gemeinsame Kontaktzeile muss ein Telefon-Icon anzeigen');
     ids['flyer-whatsapp'].value = '+49 160 5551234';
+    strokedPaths.length = 0;
     ids['flyer-whatsapp'].handlers.input();
     await flush();
+    assert.strictEqual(strokedPaths.filter(({ color, path }) =>
+        color === '#184e77' &&
+        path.some(segment => segment.method === 'moveTo' && segment.args[0] === 8 && segment.args[1] === 7) &&
+        !path.some(segment => segment.method === 'arc')
+    ).length, 2, 'Telefon und WhatsApp sollen je ein Telefon-Icon anzeigen');
 
     ids['flyer-property-status'].value = 'sold';
     drawnText.length = 0;

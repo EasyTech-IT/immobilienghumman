@@ -881,7 +881,8 @@
       const heroWash = ctx.createLinearGradient(25, photoY, 1055, photoY);
       heroWash.addColorStop(0, "rgba(212,236,252,.98)");
       heroWash.addColorStop(0.27, "rgba(212,236,252,.98)");
-      heroWash.addColorStop(0.38, "rgba(212,236,252,0)");
+      heroWash.addColorStop(0.44, "rgba(212,236,252,.8)");
+      heroWash.addColorStop(0.58, "rgba(212,236,252,0)");
       heroWash.addColorStop(1, "rgba(212,236,252,0)");
       ctx.fillStyle = heroWash;
       ctx.fillRect(25, photoY, 1030, photoH);
@@ -959,7 +960,7 @@
           if (titleLines.length <= 6 &&
               titleLines.every((line) => ctx.measureText(line).width <= heroTextWidth) &&
               lastY <= photoY + u(325)) {
-            heroTextLayout = { titleSize, titleLineHeight, titleLines, subtitleSize, subtitleLineHeight, subtitleLines, subtitleY };
+            heroTextLayout = { titleSize, titleLineHeight, subtitleSize, subtitleLineHeight, subtitleY };
             break;
           }
         }
@@ -967,26 +968,17 @@
       if (!heroTextLayout) {
         throw new Error("Überschrift oder Untertitel ist zu lang für den Flyer. Bitte kürzen Sie die Angabe.");
       }
-      ctx.save();
-      ctx.strokeStyle = "rgba(212,236,252,.9)";
-      ctx.lineWidth = 4;
-      ctx.lineJoin = "round";
-      ctx.shadowColor = "rgba(212,236,252,.95)";
-      ctx.shadowBlur = 8;
       if (title) {
         ctx.fillStyle = "#061d4b";
         ctx.font = `800 ${heroTextLayout.titleSize}px Montserrat, sans-serif`;
-        heroTextLayout.titleLines.forEach((line, i) => ctx.strokeText(line, 58, titleY + i * heroTextLayout.titleLineHeight));
         lines(title, 58, titleY, heroTextWidth, heroTextLayout.titleLineHeight, 6, "Überschrift");
       }
 
       if (subtitle) {
         ctx.fillStyle = "#0c2d55";
         ctx.font = `600 ${heroTextLayout.subtitleSize}px Montserrat, sans-serif`;
-        heroTextLayout.subtitleLines.forEach((line, i) => ctx.strokeText(line, 58, heroTextLayout.subtitleY + i * heroTextLayout.subtitleLineHeight));
         lines(subtitle, 58, heroTextLayout.subtitleY, heroTextWidth, heroTextLayout.subtitleLineHeight, 4, "Untertitel");
       }
-      ctx.restore();
 
       const isRent = inputs.offer.value === "Mieten";
       const hasColdPrice = price !== "";
@@ -1368,7 +1360,9 @@
       features.forEach((feature, index) => {
         const column = index % 2;
         const row = Math.floor(index / 2);
-        const chipX = chipAreaX + column * (chipW + chipGapX);
+        const chipX = chipAreaX + (features.length % 2 && index === features.length - 1
+          ? (chipW + chipGapX) / 2
+          : column * (chipW + chipGapX));
         const chipY = chipStartY + row * (chipH + chipGapY);
         ctx.fillStyle = "#ecfdf3";
         rounded(chipX, chipY, chipW, chipH, 11);
@@ -1571,10 +1565,10 @@
           ctx.stroke();
         }
         ctx.save();
-        const iconScale = type === "phone" || type === "phone-whatsapp" ? 1.55 : 1.15;
-        ctx.translate(x, footerY + u(35));
+        const iconScale = 1.25;
+        ctx.translate(x, footerY + u(55) - 13 * iconScale);
         ctx.scale(iconScale, iconScale);
-        icon(type === "phone-whatsapp" ? "phone" : type, 0, 0, "#184e77");
+        icon(type === "phone-whatsapp" || type === "whatsapp" ? "phone" : type, 0, 0, "#184e77");
         ctx.restore();
         ctx.fillStyle = "#315d7a";
         ctx.font = `700 ${fs(10)}px Montserrat, sans-serif`;
