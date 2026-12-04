@@ -56,6 +56,7 @@ async function main() {
     ids['flyer-config'] = { textContent: JSON.stringify({ logo: '/logo.png', qr: 'data:image/svg+xml;base64,PHN2Zy8+', propertyUrl: 'https://example.test/immobilie/test', qrEndpoint: '/admin/flyer-qr.php', csrfToken: 'test-token' }) };
     const drawnText = [];
     const drawnTextStyles = [];
+    const drawnTextPositions = [];
     const drawnImages = [];
     const drawImageFilters = [];
     const strokedPaths = [];
@@ -63,9 +64,10 @@ async function main() {
     const context2d = new Proxy({
         measureText: text => ({ width: text.length * 10 }),
         createLinearGradient: () => ({ addColorStop() {} }),
-        fillText: text => {
+        fillText: (text, x, y) => {
             drawnText.push(text);
             drawnTextStyles.push({ text, font: context2d.font });
+            drawnTextPositions.push({ text, x, y });
         },
         drawImage: (...args) => {
             drawnImages.push(args);
@@ -141,6 +143,10 @@ async function main() {
     assert.strictEqual(ids['flyer-download'].disabled, false);
     assert.ok(!drawnText.includes('Auf Anfrage'));
     assert.ok(!drawnText.includes('Immobilienangebot'));
+    const qrCardX = 25 + 1030 - (102 * 1920 / 1528 + 24) - 26;
+    const qrArrow = strokedPaths.find(({ color, path }) => color === '#2877d5' && path.length === 5);
+    assert.ok(qrArrow);
+    assert.ok(qrArrow.path[1].args[0] < qrCardX, 'Pfeil darf nicht unter dem QR-Kasten verschwinden');
     for (const emptyFact of ['Wohnfläche', 'Zimmer', 'Verfügbarkeit', 'Baujahr']) {
         assert.ok(!drawnText.includes(emptyFact), emptyFact + ' darf ohne Wert nicht erscheinen');
     }
@@ -193,9 +199,16 @@ async function main() {
     ids['flyer-features'].handlers.input();
     await flush();
     assert.strictEqual(ids['flyer-download'].disabled, false);
-    for (const text of ['Sechs', '1998', 'Sofort', 'info@example.test', '+49 160 5551234', '0160 98787878', 'example.test', 'Exposé ansehen', '450.000 €', 'JETZT BESICHTIGUNG ANFRAGEN', 'Interesse an dieser Immobilie?', 'Direkt zum Exposé', 'Mit Kamera scannen']) {
+    for (const text of ['Sechs', '1998', 'Sofort', 'info@example.test', '+49 160 5551234', '0160 98787878', 'example.test', 'Exposé ansehen', '450.000 €', 'JETZT BESICHTIGUNG ANFRAGEN', 'Interesse an dieser Immobilie?', 'Kamera öffnen', 'QR-Code scannen']) {
         assert.ok(drawnText.includes(text), text + ' fehlt im Flyer');
     }
+    const featurePositions = new Map(drawnTextPositions.map(position => [position.text, position]));
+    for (const [left, right] of [['Eins', 'Zwei'], ['Drei', 'Vier'], ['Fünf', 'Sechs']]) {
+        assert.ok(featurePositions.get(left).x < featurePositions.get(right).x);
+        assert.strictEqual(featurePositions.get(left).y, featurePositions.get(right).y);
+    }
+    const descriptionPosition = drawnTextPositions.find(position => position.text.indexOf('Moderne, helle Wohnung') === 0);
+    assert.ok(descriptionPosition && Number.isFinite(descriptionPosition.y), 'Lagebeschreibung muss unter den Objektdetails gerendert werden');
     assert.ok(drawnText.join(' ').includes('Scannen Sie den QR-Code für weitere Bilder'));
     for (const detail of ['3 Schlafzimmer', '2 Badezimmer', '520 m² Grundstück', 'Moderne, helle Wohnung']) {
         assert.ok(drawnText.join(' ').includes(detail), detail + ' fehlt im Objektbereich');

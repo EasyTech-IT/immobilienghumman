@@ -555,9 +555,15 @@
         ctx.lineTo(x + 5, y + 25);
         ctx.lineTo(x + 11, y + 22);
       }
-      ctx.moveTo(x + 9, y + 7);
-      ctx.quadraticCurveTo(x + 8, y + 15, x + 17, y + 18);
-      ctx.lineTo(x + 19, y + 15);
+      ctx.moveTo(x + 8, y + 7);
+      ctx.quadraticCurveTo(x + 6, y + 8, x + 7, y + 11);
+      ctx.quadraticCurveTo(x + 9, y + 17, x + 15, y + 20);
+      ctx.quadraticCurveTo(x + 18, y + 21, x + 20, y + 18);
+      ctx.lineTo(x + 17, y + 15);
+      ctx.lineTo(x + 14, y + 17);
+      ctx.quadraticCurveTo(x + 11, y + 15, x + 10, y + 12);
+      ctx.lineTo(x + 12, y + 10);
+      ctx.closePath();
     } else if (type === "email") {
       ctx.rect(x + 3, y + 5, 20, 16);
       ctx.moveTo(x + 3, y + 6);
@@ -617,7 +623,17 @@
     ctx.restore();
   }
 
-  function wrappedText(text, x, y, width, lineHeight, maxLines, label) {
+  function wrappedText(
+    text,
+    x,
+    y,
+    width,
+    lineHeight,
+    maxLines,
+    label,
+    centerHeight = 0,
+    baselineOffset = 0,
+  ) {
     const output = [];
     let line = "";
     for (const char of text.trim().replace(/\s+/g, " ")) {
@@ -647,9 +663,13 @@
         last = last.slice(0, -1);
       visible[maxLines - 1] = last + "…";
     }
+    const textY = centerHeight
+      ? y + (centerHeight - visible.length * lineHeight) / 2 + baselineOffset
+      : y;
     visible.forEach((value, index) =>
-      ctx.fillText(value, x, y + index * lineHeight),
+      ctx.fillText(value, x, textY + index * lineHeight),
     );
+    return visible.length;
   }
 
   function drawArrow(x, y, width) {
@@ -659,20 +679,11 @@
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(x, y + 22);
-    ctx.bezierCurveTo(
-      x + width * 0.35,
-      y + 2,
-      x + width * 0.62,
-      y + 5,
-      x + width,
-      y + 8,
-    );
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x + width - 12, y - 1);
-    ctx.lineTo(x + width, y + 8);
-    ctx.lineTo(x + width - 12, y + 17);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + width - 8, y);
+    ctx.moveTo(x + width - 15, y - 7);
+    ctx.lineTo(x + width - 8, y);
+    ctx.lineTo(x + width - 15, y + 7);
     ctx.stroke();
     ctx.restore();
   }
@@ -854,17 +865,18 @@
       ctx.fillRect(25, photoY, 1030, photoH);
       if (photos.length) imageCover(photos[0], 25, photoY, 1030, photoH, 0.62);
 
-      const heroWash = ctx.createLinearGradient(25, photoY, 875, photoY);
-      heroWash.addColorStop(0, "rgba(8,29,49,.94)");
-      heroWash.addColorStop(0.53, "rgba(8,29,49,.78)");
-      heroWash.addColorStop(0.78, "rgba(8,29,49,.38)");
+      const heroWash = ctx.createLinearGradient(25, photoY, 980, photoY);
+      heroWash.addColorStop(0, "rgba(8,29,49,.82)");
+      heroWash.addColorStop(0.44, "rgba(8,29,49,.76)");
+      heroWash.addColorStop(0.69, "rgba(8,29,49,.55)");
+      heroWash.addColorStop(0.86, "rgba(8,29,49,.12)");
       heroWash.addColorStop(1, "rgba(8,29,49,0)");
       ctx.fillStyle = heroWash;
       ctx.fillRect(25, photoY, 1030, photoH);
 
       const heroBase = ctx.createLinearGradient(25, photoY + u(180), 25, photoY + photoH);
       heroBase.addColorStop(0, "rgba(8,29,49,0)");
-      heroBase.addColorStop(1, "rgba(8,29,49,.38)");
+      heroBase.addColorStop(1, "rgba(8,29,49,.25)");
       ctx.fillStyle = heroBase;
       ctx.fillRect(25, photoY, 1030, photoH);
 
@@ -917,7 +929,7 @@
         ctx.shadowOffsetY = 2;
         ctx.fillStyle = "#ffffff";
         ctx.font = `800 ${fs(42)}px Montserrat, sans-serif`;
-        lines(title, 58, photoY + u(164), 565, u(48), 3, "Überschrift");
+        lines(title, 58, photoY + u(164), 620, u(48), 3, "Überschrift");
         ctx.shadowColor = "transparent";
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
@@ -999,14 +1011,14 @@
           rounded(priceX, priceY, priceWidth, priceHeight, 16);
           ctx.clip();
           if (photos.length) {
-            ctx.filter = `blur(${fs(11)}px)`;
+            ctx.filter = `blur(${fs(14)}px)`;
             imageCover(photos[0], 25, photoY, 1030, photoH, 0.62);
           } else {
             ctx.fillStyle = "#e7edf0";
             ctx.fillRect(priceX, priceY, priceWidth, priceHeight);
           }
           ctx.filter = "none";
-          ctx.fillStyle = "rgba(245,248,249,.84)";
+          ctx.fillStyle = "rgba(255,255,255,.9)";
           ctx.fillRect(priceX, priceY, priceWidth, priceHeight);
           ctx.restore();
           ctx.strokeStyle = "rgba(255,255,255,.94)";
@@ -1211,9 +1223,9 @@
       // Lage & Ausstattung
       const detailsY = galleryY + galleryH + u(30);
       const leftX = 25,
-        leftW = 465,
-        rightX = 520,
-        rightW = 535;
+        leftW = 505,
+        rightX = 550,
+        rightW = 505;
       const detailsHeight = u(238);
       const cardPad = 24;
       [leftX, rightX].forEach((x, index) => {
@@ -1299,6 +1311,7 @@
       const chipW = (chipAreaW - chipGapX) / 2;
       const chipH = u(44);
       const chipStartY = detailsY + u(62);
+      const chipTextLineHeight = u(14);
       features.forEach((feature, index) => {
         const column = index % 2;
         const row = Math.floor(index / 2);
@@ -1311,17 +1324,21 @@
         ctx.lineWidth = 1;
         rounded(chipX, chipY, chipW, chipH, 11);
         ctx.stroke();
-        drawCheckBadge(chipX + 10, chipY + (chipH - u(18)) / 2, u(18));
+        drawCheckBadge(chipX + 12, chipY + (chipH - u(18)) / 2, u(18));
         ctx.fillStyle = "#14532d";
-        ctx.font = `600 ${fs(12.5)}px Montserrat, sans-serif`;
+        ctx.font = `600 ${fs(11.5)}px Montserrat, sans-serif`;
+        const textX = chipX + 38;
+        const textWidth = chipW - 48;
         wrappedText(
           feature,
-          chipX + 35,
-          chipY + u(18),
-          chipW - 44,
-          u(14),
+          textX,
+          chipY,
+          textWidth,
+          chipTextLineHeight,
           2,
           "Ausstattungspunkt",
+          chipH,
+          u(11),
         );
       });
 
@@ -1380,14 +1397,14 @@
       ctx.fillStyle = "#ffffff";
       ctx.font = `700 ${fs(14)}px Montserrat, sans-serif`;
       ctx.fillText(
-        "Direkt zum Exposé",
+        "Kamera öffnen",
         divX + 26,
         ctaY + u(68),
       );
       ctx.fillStyle = "#93c5fd";
       ctx.font = `500 ${fs(13)}px Montserrat, sans-serif`;
       lines(
-        "Mit Kamera scannen",
+        "QR-Code scannen",
         divX + 26,
         ctaY + u(92),
         190,
@@ -1396,11 +1413,16 @@
         "QR-Hinweis",
       );
 
-      drawArrow(divX + 220, ctaY + u(104), 28);
       const qrSize = u(102);
       const qrCardW = qrSize + 24;
       const qrCardH = qrSize + u(38);
       const qrCardX = 25 + 1030 - qrCardW - 26;
+      const arrowWidth = u(42);
+      drawArrow(
+        qrCardX - u(10) - arrowWidth,
+        ctaY + ctaH / 2,
+        arrowWidth,
+      );
       const qrCardY = ctaY + (ctaH - qrCardH) / 2;
       ctx.fillStyle = "#ffffff";
       ctx.shadowColor = "rgba(15,42,71,.10)";
