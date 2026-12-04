@@ -5,9 +5,14 @@ require_once __DIR__ . '/../includes/flyer-qr.php';
 
 header('Cache-Control: no-store');
 $properties = db()->query("SELECT id, title, location, status FROM properties ORDER BY created_at DESC")->fetchAll();
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$rawId = $_GET['id'] ?? null;
+$id = filter_var($rawId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$hasId = $rawId !== null && $rawId !== '';
 $property = null;
-if ($id) {
+if ($hasId && $id === false) {
+    http_response_code(400);
+}
+if ($id !== false && $id !== null && $id > 0) {
     $stmt = db()->prepare('SELECT id, title, slug, type, location, offer_type, price, area, rooms, bathrooms, available_from, features, extra_data, main_image, images, status FROM properties WHERE id = ?');
     $stmt->execute([$id]);
     $property = $stmt->fetch() ?: null;
@@ -41,7 +46,15 @@ if ($property) {
         }
     }
 }
-$e = static function ($value): string { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); };
+$e = static function ($value): string {
+    if (is_array($value) || is_object($value)) {
+        $value = '';
+    }
+    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+};
+$assetVersion = static function (string $path): int {
+    return is_file($path) ? (int)filemtime($path) : 1;
+};
 $activePage = 'flyer';
 ?>
 <!DOCTYPE html>
@@ -51,14 +64,14 @@ $activePage = 'flyer';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Immobilien-Flyer – Admin</title>
-    <link rel="stylesheet" href="<?= BASE ?>/Montserrat.css">
+    <link rel="stylesheet" href="<?= $e(BASE) ?>/Montserrat.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" crossorigin="anonymous">
-    <link rel="stylesheet" href="<?= BASE ?>/admin/flyer.css?v=<?= (int)filemtime(__DIR__ . '/flyer.css') ?>">
+    <link rel="stylesheet" href="<?= $e(BASE) ?>/admin/flyer.css?v=<?= $assetVersion(__DIR__ . '/flyer.css') ?>">
 </head>
 <body>
 <?php require __DIR__ . '/_sidebar.php'; ?>
 <main class="main">
-    <header class="topbar flyer-topbar"><div class="topbar-title">Immobilien-Flyer</div><a class="btn btn-outline btn-sm" href="<?= BASE ?>/admin/properties.php">Zu den Immobilien</a></header>
+    <header class="topbar flyer-topbar"><div class="topbar-title">Immobilien-Flyer</div><a class="btn btn-outline btn-sm" href="<?= $e(BASE) ?>/admin/properties.php">Zu den Immobilien</a></header>
     <div class="content flyer-content">
         <div class="flyer-intro"><div><h1>Ihr Immobilien-Flyer</h1><p>Aus einem Angebot wird ein Flyer für WhatsApp und den Druck. Daten und Bilder können Sie direkt anpassen.</p></div><span class="flyer-intro-badge"><i class="fa fa-wand-magic-sparkles" aria-hidden="true"></i> Flyer-Studio</span></div>
         <form method="get" class="flyer-select">
@@ -73,7 +86,9 @@ $activePage = 'flyer';
                 <button class="btn btn-primary" type="submit">Angebot laden <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
             </div>
         </form>
-        <?php if ($id && !$property): ?>
+        <?php if ($hasId && $id === false): ?>
+        <p class="flyer-message" role="alert">Die übergebene Immobilien-ID ist ungültig. Bitte wählen Sie ein Angebot aus der Liste.</p>
+        <?php elseif ($id && !$property): ?>
         <p class="flyer-message" role="alert">Diese Immobilie wurde nicht gefunden. Bitte wählen Sie ein anderes Angebot.</p>
         <?php elseif (!$properties): ?>
         <p class="flyer-message">Es sind noch keine Immobilien vorhanden.</p>
@@ -172,7 +187,7 @@ $activePage = 'flyer';
             </section>
         </div>
         <script id="flyer-config" type="application/json"><?= json_encode(['logo' => BASE . '/assets/expose-logo.png', 'qr' => $qrCode, 'propertyUrl' => $propertyUrl, 'qrEndpoint' => BASE . '/admin/flyer-qr.php', 'csrfToken' => CSRF_TOKEN], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
-        <script src="<?= BASE ?>/admin/flyer.js?v=<?= (int)filemtime(__DIR__ . '/flyer.js') ?>" defer></script>
+        <script src="<?= $e(BASE) ?>/admin/flyer.js?v=<?= $assetVersion(__DIR__ . '/flyer.js') ?>" defer></script>
         <?php else: ?>
         <div class="flyer-empty"><div class="flyer-empty-icon"><i class="fa fa-image" aria-hidden="true"></i></div><div><h2>Starten Sie mit einem Angebot.</h2><p>Wählen Sie oben eine Immobilie aus. Danach können Sie Bilder und Angaben bearbeiten, die Vorschau prüfen und Ihren Flyer herunterladen.</p><div class="flyer-empty-steps"><span>Immobilie auswählen</span><span>Flyer anpassen</span><span>Herunterladen oder drucken</span></div></div></div>
         <?php endif; ?>

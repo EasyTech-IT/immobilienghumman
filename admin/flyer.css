@@ -1,120 +1,965 @@
+/* =========================================================
+   GHUMMAN IMMOBILIEN – EDITOR DESIGN UPGRADE
+   Ergänzung am Ende der bestehenden CSS-Datei
+   ========================================================= */
+
 .flyer-content {
-    --studio-ink: #173a57;
-    --studio-muted: #526a7c;
-    --studio-blue: #286d9e;
-    --studio-line: #dce6ee;
-    --studio-surface: #fff;
-    --studio-inset: #f5f8fb;
-    max-width: 1540px;
-    margin: 0 auto;
+  --studio-ink: #173a57;
+  --studio-muted: #60778a;
+  --studio-blue: #2877a8;
+  --studio-line: #dce6ee;
+  --studio-surface: #ffffff;
+  --studio-inset: #f5f8fb;
+
+  --studio-green: #35a853;
+  --studio-green-soft: #e8f5eb;
+
+  max-width: 1540px;
+  margin-inline: auto;
+  padding: clamp(16px, 2.5vw, 36px);
 }
-.flyer-content ::selection { background: #d3e8f7; color: #173a57; }
-.flyer-content h1, .flyer-content h2, .flyer-content h3 { font-family: Montserrat, sans-serif; color: var(--studio-ink); }
-.flyer-content p { line-height: 1.55; }
-.flyer-intro { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; margin-bottom: 1.6rem; }
-.flyer-intro h1 { margin: 0 0 .45rem; font-size: clamp(1.65rem, 3vw, 2.25rem); letter-spacing: -.025em; }
-.flyer-intro p { margin: 0; max-width: 640px; color: var(--studio-muted); }
-.flyer-intro-badge { flex: none; padding: .6rem .8rem; border: 1px solid var(--studio-line); border-radius: 8px; background: var(--studio-surface); color: var(--studio-blue); font-size: .78rem; font-weight: 700; }
-.flyer-intro-badge i { margin-right: .25rem; }
-.flyer-select { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.1rem 1.35rem; margin-bottom: 1.5rem; border: 1px solid var(--studio-line); border-radius: 12px; background: var(--studio-surface); box-shadow: 0 5px 20px rgba(20,45,72,.04); }
-.flyer-select-heading { display: flex; align-items: center; gap: .85rem; min-width: 200px; }
-.flyer-select-heading label { margin: 0 0 .2rem; color: var(--studio-ink); }
-.flyer-select-heading p { margin: 0; color: var(--studio-muted); font-size: .8rem; }
-.flyer-select-icon, .flyer-empty-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 10px; background: #e8f2f9; color: var(--studio-blue); }
-.flyer-select-row { display: flex; gap: .65rem; width: min(100%, 560px); }
-.flyer-select-row select { flex: 1; min-width: 0; }
-.flyer-select-row button { justify-content: center; white-space: nowrap; }
-.flyer-workspace { display: grid; grid-template-columns: minmax(0, .92fr) minmax(400px, 1.08fr); gap: 1.5rem; align-items: start; }
-.flyer-editor, .flyer-preview, .flyer-empty { min-width: 0; background: var(--studio-surface); border: 1px solid var(--studio-line); border-radius: 12px; box-shadow: 0 5px 20px rgba(20,45,72,.04); }
-.flyer-editor, .flyer-preview { padding: clamp(1.1rem, 2vw, 1.6rem); }
-.flyer-editor h2, .flyer-preview h2, .flyer-empty h2 { margin: 0; font-size: 1.1rem; }
-.flyer-editor-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
-.flyer-editor-heading p, .flyer-preview-head p { margin: .35rem 0 0; color: var(--studio-muted); font-size: .82rem; }
-.flyer-preview-link { display: none; flex: none; color: var(--studio-blue); font-size: .82rem; font-weight: 700; text-decoration: none; }
-.flyer-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; padding-top: 1.5rem; margin: 1.5rem 0 1rem; border-top: 1px solid var(--studio-line); }
-.flyer-section-heading h3 { margin: 0; font-size: .95rem; }
-.flyer-section-heading span, .flyer-field-hint { color: var(--studio-muted); font-size: .78rem; font-weight: 400; }
-.flyer-editor > input, .flyer-editor > textarea, .flyer-editor > select { margin-bottom: 1rem; }
-.flyer-content input[type=text], .flyer-content input[type=email], .flyer-content textarea, .flyer-content select { min-height: 44px; border-color: var(--studio-line); background: var(--studio-inset); }
-.flyer-content textarea { min-height: 90px; }
-.flyer-content input:focus-visible, .flyer-content textarea:focus-visible, .flyer-content select:focus-visible, .flyer-content button:focus-visible, .flyer-content a:focus-visible { outline: 3px solid #6ba9d0; outline-offset: 2px; }
-.flyer-content .btn { min-height: 44px; justify-content: center; }
-.flyer-editor .form-row { margin-bottom: 1rem; }
-.flyer-qr-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem; overflow-wrap: anywhere; padding: .8rem; border-radius: 8px; background: #eef6fb; color: var(--studio-muted); font-size: .82rem; }
-.flyer-qr-note i, .flyer-qr-note a { color: var(--studio-blue); }
-.flyer-qr-note a { font-weight: 700; }
-.flyer-images { padding: 0; margin: .5rem 0 0; border: 0; }
-.flyer-images legend { margin-bottom: .35rem; color: var(--studio-ink); font-family: Montserrat, sans-serif; font-size: .95rem; font-weight: 700; }
-.flyer-images-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .9rem; }
-.flyer-images-heading p, .flyer-images > p { margin: 0; color: var(--studio-muted); font-size: .82rem; }
-#flyer-image-count { flex: none; padding: .3rem .6rem; border-radius: 6px; background: #e8f2f9; color: #205b83; font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.flyer-image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: .75rem; }
-.flyer-image { position: relative; margin: 0; cursor: pointer; color: var(--studio-muted); font-size: .75rem; }
-.flyer-image img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid transparent; border-radius: 8px; }
-.flyer-image input { position: absolute; top: .55rem; left: .55rem; width: 20px; height: 20px; accent-color: var(--studio-blue); }
-.flyer-image input:checked + img { border-color: var(--studio-blue); }
-.flyer-image input:focus-visible + img { outline: 3px solid #6ba9d0; outline-offset: 2px; }
-.flyer-image span { display: block; margin-top: .35rem; }
-.flyer-editor-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; padding-top: 1.1rem; border-top: 1px solid var(--studio-line); }
-.flyer-editor-footer p { max-width: 390px; margin: 0; color: var(--studio-muted); font-size: .78rem; }
-.flyer-preview { position: sticky; top: 5rem; scroll-margin-top: 5rem; }
-.flyer-preview-head { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.flyer-preview-head > div { margin-right: auto; }
-.flyer-preview-head label { margin: 0; }
-.flyer-preview-head select { width: auto; max-width: 100%; }
-.flyer-canvas-wrap { display: flex; justify-content: center; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid #e1e9ef; background: #f2f6f9; border-radius: 8px; }
-#flyer-canvas { display: block; width: min(100%, 520px); height: auto; box-shadow: 0 8px 26px rgba(15,42,69,.13); }
-.flyer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
-.flyer-actions button:disabled { opacity: .5; cursor: not-allowed; }
-.flyer-help { margin: .8rem 0 0; color: var(--studio-muted); font-size: .8rem; }
-.flyer-message, .flyer-error { padding: .8rem 1rem; border-radius: 8px; background: #fff4e5; color: #754514; }
-.flyer-error { margin: 0 0 1rem; }
-.flyer-empty { display: flex; align-items: flex-start; gap: 1.25rem; padding: clamp(1.5rem, 4vw, 3rem); }
-.flyer-empty-icon { width: 56px; height: 56px; font-size: 1.2rem; }
-.flyer-empty p { max-width: 590px; margin: .6rem 0 1.25rem; color: var(--studio-muted); }
-.flyer-empty-steps { display: flex; flex-wrap: wrap; gap: .5rem; }
-.flyer-empty-steps span { padding: .45rem .7rem; border-radius: 6px; background: var(--studio-inset); color: var(--studio-ink); font-size: .78rem; font-weight: 600; }
-.flyer-dropzone { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: center; gap: .9rem; padding: 1rem; border: 1px dashed #9fb3c3; border-radius: 8px; background: #f7fafc; color: var(--studio-ink); transition: border-color .16s ease, background-color .16s ease; }
-.flyer-dropzone > i { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 6px; background: #eaf2f8; color: var(--studio-blue); font-size: 1rem; }
-.flyer-dropzone strong, .flyer-dropzone span { display: block; }
-.flyer-dropzone strong { font-size: .88rem; }
-.flyer-dropzone span { margin-top: .2rem; color: var(--studio-muted); font-size: .76rem; line-height: 1.4; }
-.flyer-dropzone.is-drag-over { border-color: var(--studio-blue); background: #edf5fa; }
-.flyer-dropzone:focus-within { outline: 3px solid #6ba9d0; outline-offset: 3px; }
-.flyer-dropzone input[type=file] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.flyer-dropzone input[type=file]:focus-visible + label { outline: 3px solid #6ba9d0; outline-offset: 3px; }
-.flyer-image-note, .flyer-image-empty { margin: .6rem 0 0; color: var(--studio-muted); font-size: .76rem; line-height: 1.5; }
-.flyer-image-grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: .9rem; margin-top: .9rem; }
-.flyer-image-card { min-width: 0; padding: .4rem; border: 1px solid #e3eaf0; border-radius: 8px; background: #fff; cursor: grab; }
-.flyer-image-card:active { cursor: grabbing; }
-.flyer-image-card.is-dragging { opacity: .48; }
-.flyer-image-card.is-selected { border-color: #9ebbd0; }
-.flyer-image-card .flyer-image { display: block; }
-.flyer-image-card .flyer-image img { aspect-ratio: 4 / 3; border-radius: 5px; border-color: transparent; }
-.flyer-image-card .flyer-image input:checked + img { border-color: var(--studio-blue); }
-.flyer-image-order { min-height: 1.25rem; margin: .45rem 0 .1rem !important; color: var(--studio-ink) !important; font-size: .74rem !important; font-weight: 650; }
-.flyer-image-tools { display: flex; gap: .25rem; padding-top: .35rem; border-top: 1px solid #e8edf1; }
-.flyer-image-tools button { display: grid; place-items: center; flex: 1; min-width: 38px; min-height: 38px; padding: .25rem; border: 0; border-radius: 5px; background: transparent; color: var(--studio-muted); cursor: pointer; }
-.flyer-image-tools button:hover { background: #edf3f7; color: var(--studio-ink); }
-.flyer-image-tools button:last-child { margin-left: auto; color: #8a4c4c; }
-.flyer-image-tools button:focus-visible { outline: 3px solid #6ba9d0; outline-offset: 1px; }
-.flyer-qr-note { min-height: 2.5rem; }
-.flyer-qr-note[aria-busy=true] { color: var(--studio-blue); }
-@media (max-width: 720px) {
-    .flyer-workspace { grid-template-columns: minmax(0, 1fr); }
-    .flyer-preview { position: static; }
+
+/* Einheitliche Box-Berechnung */
+.flyer-content *,
+.flyer-content *::before,
+.flyer-content *::after {
+  box-sizing: border-box;
 }
-@media (max-width: 1100px) { .flyer-select { align-items: stretch; flex-direction: column; gap: .9rem; } .flyer-select-row { width: 100%; } .flyer-workspace { grid-template-columns: 1fr; } .flyer-preview { position: static; } .flyer-preview-link { display: inline-flex; gap: .4rem; align-items: center; } }
-@media (max-width: 600px) { .flyer-topbar { gap: .75rem; padding: 1rem; } .flyer-intro { flex-direction: column; gap: .8rem; } .flyer-intro-badge { display: none; } .flyer-select-row { flex-direction: column; } .flyer-editor, .flyer-preview { padding: 1rem; } .flyer-section-heading { flex-wrap: wrap; } .flyer-actions { grid-template-columns: 1fr; } .flyer-preview-head label { width: 100%; } .flyer-preview-head select { width: 100%; } .flyer-empty { flex-direction: column; } }
-@media (max-width: 480px) {
-    .flyer-dropzone { grid-template-columns: 2.5rem minmax(0, 1fr); }
-    .flyer-dropzone .btn { grid-column: 1 / -1; width: 100%; }
-    .flyer-image-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-    .flyer-canvas-wrap { padding: .6rem; }
+
+/* Überschriften */
+.flyer-content h1,
+.flyer-content h2,
+.flyer-content h3 {
+  color: var(--studio-ink);
+  font-family: "Montserrat", "Inter", sans-serif;
+  letter-spacing: -0.025em;
 }
-@page { size: A4; margin: 0; }
+
+.flyer-content p {
+  line-height: 1.6;
+}
+
+/* Einleitung */
+.flyer-intro {
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.flyer-intro h1 {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 800;
+}
+
+.flyer-intro p {
+  max-width: 680px;
+  color: var(--studio-muted);
+  font-size: 0.95rem;
+}
+
+.flyer-intro-badge {
+  border: 1px solid #d5e5f1;
+  border-radius: 999px;
+  background: #edf5fb;
+  color: var(--studio-blue);
+  padding: 10px 16px;
+  font-weight: 700;
+}
+
+/* Auswahlbereich */
+.flyer-select {
+  border: 1px solid var(--studio-line);
+  border-radius: 16px;
+  padding: 22px 24px;
+  background: var(--studio-surface);
+  box-shadow: 0 8px 28px rgba(23, 58, 87, 0.045);
+  margin-bottom: 28px;
+}
+
+.flyer-select-icon,
+.flyer-empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #eaf3fa;
+  color: var(--studio-blue);
+}
+
+/* Editor und Vorschau */
+.flyer-editor,
+.flyer-preview,
+.flyer-empty {
+  border: 1px solid #dce6ee;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 30px rgba(23, 58, 87, 0.055);
+  min-width: 0;
+}
+
+.flyer-editor,
+.flyer-preview {
+  padding: clamp(20px, 2.5vw, 32px);
+}
+
+/* Editor-Kopf */
+.flyer-editor-heading {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e8eef3;
+}
+
+.flyer-editor-heading h2,
+.flyer-preview-head h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.flyer-editor-heading p,
+.flyer-preview-head p {
+  color: var(--studio-muted);
+  font-size: 0.88rem;
+}
+
+/* Formularabschnitte */
+.flyer-section-heading {
+  padding-top: 24px;
+  margin: 24px 0 16px;
+  border-top: 1px solid #e8eef3;
+}
+
+.flyer-section-heading h3 {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.flyer-section-heading span,
+.flyer-field-hint {
+  color: var(--studio-muted);
+}
+
+/* Eingabefelder */
+.flyer-content input[type="text"],
+.flyer-content input[type="email"],
+.flyer-content input[type="number"],
+.flyer-content input[type="url"],
+.flyer-content input[type="tel"],
+.flyer-content textarea,
+.flyer-content select {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+
+  border: 1px solid #d5e1eb;
+  border-radius: 10px;
+
+  background: #f8fafc;
+  color: var(--studio-ink);
+
+  font: inherit;
+  font-size: 0.9rem;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.flyer-content textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.flyer-content input:hover,
+.flyer-content textarea:hover,
+.flyer-content select:hover {
+  border-color: #b6ccdc;
+}
+
+.flyer-content input:focus,
+.flyer-content textarea:focus,
+.flyer-content select:focus {
+  outline: none;
+  border-color: var(--studio-blue);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(40, 109, 158, 0.1);
+}
+
+/* Buttons */
+.flyer-content .btn,
+.flyer-content button {
+  border-radius: 10px;
+  font-weight: 700;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.flyer-content .btn {
+  min-height: 46px;
+  padding: 12px 18px;
+}
+
+.flyer-content .btn:hover {
+  transform: translateY(-1px);
+}
+
+.flyer-content .btn:active {
+  transform: translateY(0);
+}
+
+.flyer-content .btn-primary {
+  background: var(--studio-ink);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(23, 58, 87, 0.16);
+}
+
+.flyer-content .btn-primary:hover {
+  background: #204c70;
+}
+
+.flyer-content .btn-secondary {
+  background: #edf4fa;
+  color: var(--studio-ink);
+  border: 1px solid #d8e5ef;
+}
+
+/* QR-Code-Hinweis */
+.flyer-qr-note {
+  padding: 14px 16px;
+  border: 1px solid #d9e8f3;
+  border-radius: 12px;
+  background: #f0f7fc;
+  color: var(--studio-muted);
+  line-height: 1.5;
+}
+
+/* Bilderauswahl */
+.flyer-images {
+  margin-top: 18px;
+}
+
+.flyer-images legend {
+  color: var(--studio-ink);
+  font-weight: 800;
+}
+
+.flyer-image-grid {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+.flyer-image-card {
+  padding: 7px;
+  border: 1px solid #e0e8ef;
+  border-radius: 12px;
+  background: #ffffff;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.flyer-image-card:hover {
+  border-color: #b6ccdc;
+  box-shadow: 0 6px 18px rgba(23, 58, 87, 0.08);
+  transform: translateY(-2px);
+}
+
+.flyer-image-card.is-selected {
+  border-color: var(--studio-blue);
+  box-shadow: 0 0 0 3px rgba(40, 109, 158, 0.1);
+}
+
+.flyer-image-card .flyer-image img {
+  border-radius: 8px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* Vorschau */
+.flyer-preview {
+  position: sticky;
+  top: 24px;
+}
+
+.flyer-preview-head {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e8eef3;
+}
+
+.flyer-canvas-wrap {
+  padding: 22px;
+  border: 1px solid #dce6ee;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f3f7fa, #eaf0f5);
+}
+
+#flyer-canvas {
+  display: block;
+  width: min(100%, 560px);
+  height: auto;
+  background: #ffffff;
+  box-shadow: 0 12px 36px rgba(17, 44, 68, 0.16);
+}
+
+/* Aktionen */
+.flyer-actions {
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.flyer-help {
+  color: var(--studio-muted);
+  line-height: 1.6;
+}
+
+/* Fokus für Tastaturbedienung */
+.flyer-content :focus-visible {
+  outline: 3px solid #78b4dc;
+  outline-offset: 3px;
+}
+
+/* Desktop: Editor und Vorschau nebeneinander */
+@media (min-width: 1101px) {
+  .flyer-workspace {
+    grid-template-columns:
+      minmax(0, 0.92fr)
+      minmax(0, 1.08fr);
+    gap: 28px;
+  }
+}
+
+/* Mittlere Displays */
+@media (max-width: 1100px) and (min-width: 851px) {
+  .flyer-workspace {
+    grid-template-columns:
+      minmax(0, 0.9fr)
+      minmax(0, 1.1fr);
+    gap: 18px;
+  }
+
+  .flyer-editor,
+  .flyer-preview {
+    padding: 20px;
+  }
+
+  .flyer-preview {
+    position: sticky;
+    top: 16px;
+  }
+
+  .flyer-canvas-wrap {
+    padding: 12px;
+  }
+}
+
+/* Tablet und Smartphone */
+@media (max-width: 850px) {
+  .flyer-content {
+    padding: 16px;
+  }
+
+  .flyer-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flyer-preview {
+    position: static;
+  }
+
+  .flyer-canvas-wrap {
+    padding: 14px;
+  }
+
+  .flyer-preview-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+/* Kleine Smartphones */
+@media (max-width: 600px) {
+  .flyer-content {
+    padding: 10px;
+  }
+
+  .flyer-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .flyer-intro-badge {
+    display: none;
+  }
+
+  .flyer-select {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .flyer-editor,
+  .flyer-preview {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .flyer-section-heading {
+    flex-wrap: wrap;
+  }
+
+  .flyer-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .flyer-actions button {
+    width: 100%;
+  }
+
+  .flyer-image-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .flyer-canvas-wrap {
+    padding: 8px;
+  }
+}
+
+/* PDF- und Druckdarstellung */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
 @media print {
-    body > .sidebar, .topbar, .flyer-intro, .flyer-select, .flyer-editor, .flyer-preview-head, .flyer-actions, .flyer-help, .flyer-message, .flyer-error { display: none !important; }
-    body, .main, .content, .flyer-workspace, .flyer-preview, .flyer-canvas-wrap { display: block !important; margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: none !important; border: 0 !important; box-shadow: none !important; background: white !important; position: static !important; }
-    #flyer-canvas { width: 210mm !important; height: 297mm !important; box-shadow: none !important; }
+  .flyer-content {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  .flyer-preview {
+    position: static !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .flyer-canvas-wrap {
+    padding: 0 !important;
+    border: 0 !important;
+    background: #ffffff !important;
+  }
+
+  #flyer-canvas {
+    width: 210mm !important;
+    height: 297mm !important;
+    max-width: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* =========================================================
+   GHUMMAN IMMOBILIEN – KONSISTENZ, RESPONSIVE LAYOUT & PRINT
+   ========================================================= */
+
+.flyer-content {
+  color: #264965;
+  font-family: "Montserrat", "Inter", sans-serif;
+  line-height: 1.5;
+}
+
+.flyer-content button,
+.flyer-content input,
+.flyer-content select,
+.flyer-content textarea {
+  font-family: inherit;
+}
+
+.flyer-intro,
+.flyer-select-heading,
+.flyer-select-row,
+.flyer-editor-heading,
+.flyer-preview-head,
+.flyer-images-heading,
+.flyer-dropzone,
+.flyer-editor-footer,
+.flyer-empty,
+.flyer-empty-steps {
+  display: flex;
+}
+
+.flyer-intro,
+.flyer-editor-heading,
+.flyer-preview-head,
+.flyer-images-heading,
+.flyer-editor-footer {
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.flyer-intro > div,
+.flyer-editor-heading > div,
+.flyer-preview-head > div,
+.flyer-select-heading > div,
+.flyer-dropzone > div,
+.flyer-empty > div {
+  min-width: 0;
+}
+
+.flyer-intro h1,
+.flyer-intro p,
+.flyer-editor-heading h2,
+.flyer-editor-heading p,
+.flyer-preview-head h2,
+.flyer-preview-head p,
+.flyer-select-heading p,
+.flyer-images-heading p,
+.flyer-editor-footer p,
+.flyer-empty h2,
+.flyer-empty p {
+  margin-top: 0;
+}
+
+.flyer-intro p,
+.flyer-editor-heading p,
+.flyer-preview-head p,
+.flyer-select-heading p,
+.flyer-images-heading p,
+.flyer-editor-footer p,
+.flyer-empty p {
+  margin-bottom: 0;
+}
+
+.flyer-select-heading {
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.flyer-select-icon,
+.flyer-empty-icon {
+  display: inline-flex;
+  flex: 0 0 48px;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+.flyer-select-heading label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--studio-ink);
+  font-weight: 800;
+}
+
+.flyer-select-row {
+  align-items: center;
+  gap: 12px;
+}
+
+.flyer-select-row select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.flyer-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.flyer-editor label:not(.btn),
+.flyer-content > label {
+  display: block;
+  margin: 14px 0 7px;
+  color: var(--studio-ink);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.flyer-content .form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.flyer-content .form-row > div {
+  min-width: 0;
+}
+
+.flyer-content .form-row label {
+  margin-top: 0;
+}
+
+.flyer-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flyer-section-heading h3 {
+  margin: 0;
+}
+
+.flyer-section-heading span {
+  font-size: 0.78rem;
+}
+
+.flyer-images {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--studio-line);
+  border-radius: 14px;
+}
+
+.flyer-images legend {
+  padding: 0 8px;
+}
+
+.flyer-images-heading {
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 0.82rem;
+}
+
+.flyer-images-heading span {
+  flex: 0 0 auto;
+  color: var(--studio-ink);
+  font-weight: 800;
+}
+
+.flyer-dropzone {
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px dashed #b9ccdc;
+  border-radius: 12px;
+  background: #f7fafc;
+  color: var(--studio-ink);
+}
+
+.flyer-dropzone > i {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #eaf3fa;
+  color: var(--studio-blue);
+}
+
+.flyer-dropzone strong,
+.flyer-dropzone span {
+  display: block;
+}
+
+.flyer-dropzone span,
+.flyer-image-note {
+  color: var(--studio-muted);
+  font-size: 0.78rem;
+}
+
+.flyer-dropzone input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.flyer-image-note {
+  margin: 10px 0;
+}
+
+.flyer-image-grid {
+  display: grid;
+  margin-top: 14px;
+}
+
+.flyer-image-card {
+  min-width: 0;
+}
+
+.flyer-image-card.is-dragging {
+  opacity: 0.55;
+}
+
+.flyer-image-card .flyer-image {
+  display: block;
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+
+.flyer-image-card .flyer-image input {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--studio-blue);
+}
+
+.flyer-image-card .flyer-image img {
+  display: block;
+  width: 100%;
+}
+
+.flyer-image-order {
+  display: block;
+  padding: 7px 4px 2px;
+  color: var(--studio-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.flyer-image-tools {
+  display: flex;
+  gap: 6px;
+  padding: 6px 2px 2px;
+}
+
+.flyer-image-tools button {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid #dce6ee;
+  background: #f8fafc;
+  color: var(--studio-ink);
+  cursor: pointer;
+}
+
+.flyer-image-tools button:hover {
+  border-color: #b6ccdc;
+  background: #edf5fb;
+}
+
+.flyer-image-empty,
+.flyer-message,
+.flyer-error {
+  padding: 14px 16px;
+  border: 1px solid #e0e8ef;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: var(--studio-muted);
+}
+
+.flyer-error {
+  border-color: #efcaca;
+  background: #fff5f5;
+  color: #9c3434;
+}
+
+.flyer-editor-footer {
+  align-items: center;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e8eef3;
+}
+
+.flyer-editor-footer p {
+  max-width: 420px;
+  color: var(--studio-muted);
+  font-size: 0.78rem;
+}
+
+.flyer-preview-head {
+  align-items: center;
+}
+
+.flyer-preview-head label {
+  margin: 0;
+  color: var(--studio-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.flyer-preview-head select {
+  width: auto;
+  min-width: 150px;
+}
+
+.flyer-canvas-wrap {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  overflow: auto;
+}
+
+.flyer-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.flyer-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.flyer-empty {
+  align-items: center;
+  gap: 20px;
+  padding: 28px;
+}
+
+.flyer-empty-icon {
+  display: grid;
+  place-items: center;
+}
+
+.flyer-empty-steps {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.flyer-empty-steps span {
+  padding: 7px 11px;
+  border: 1px solid var(--studio-line);
+  border-radius: 999px;
+  background: var(--studio-inset);
+  color: var(--studio-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.flyer-content [hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flyer-content *,
+  .flyer-content *::before,
+  .flyer-content *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media (max-width: 850px) {
+  .flyer-preview {
+    position: static;
+  }
+
+  .flyer-content .form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .flyer-select-row,
+  .flyer-editor-heading,
+  .flyer-preview-head,
+  .flyer-editor-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .flyer-select-row .btn,
+  .flyer-editor-footer .btn {
+    width: 100%;
+  }
+
+  .flyer-content .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flyer-dropzone {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .flyer-dropzone .btn {
+    margin-left: 56px;
+  }
+
+  .flyer-preview-head select {
+    width: 100%;
+  }
+
+  .flyer-images {
+    padding: 12px;
+  }
+
+  .flyer-images-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Druck: ausschließlich das A4-Exposé ausgeben, nicht den Admin-Editor */
+@media print {
+  html,
+  body {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .flyer-topbar,
+  .sidebar,
+  .flyer-intro,
+  .flyer-select,
+  .flyer-editor,
+  .flyer-preview-head,
+  .flyer-actions,
+  .flyer-help,
+  #flyer-error {
+    display: none !important;
+  }
+
+  .main {
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .flyer-workspace,
+  .flyer-content,
+  .flyer-preview {
+    display: block !important;
+    width: 210mm !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .flyer-canvas-wrap {
+    display: block !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  #flyer-canvas {
+    display: block !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+  }
 }

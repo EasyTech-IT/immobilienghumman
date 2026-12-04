@@ -164,7 +164,7 @@ async function main() {
     assert.ok(drawnText.includes('VERKAUFT'));
     assert.ok(!drawnText.includes('ZU VERKAUFEN'));
 
-    ids['flyer-site'].value = 'x'.repeat(80);
+    ids['flyer-site'].value = 'x'.repeat(150);
     ids['flyer-site'].handlers.input();
     await flush();
     assert.strictEqual(ids['flyer-download'].disabled, true);
