@@ -165,6 +165,15 @@ async function main() {
     assert.strictEqual(drawnText.filter(text => text === '+49 160 5551234').length, 1);
     assert.ok(!drawnText.includes('Ghumman'));
 
+    ids['flyer-whatsapp'].value = '0160-98787878';
+    drawnText.length = 0;
+    ids['flyer-whatsapp'].handlers.input();
+    await flush();
+    assert.strictEqual(drawnText.filter(text => text === '0160 98787878').length, 2);
+    ids['flyer-whatsapp'].value = '+49 160 5551234';
+    ids['flyer-whatsapp'].handlers.input();
+    await flush();
+
     ids['flyer-property-status'].value = 'sold';
     drawnText.length = 0;
     ids['flyer-property-status'].handlers.input();

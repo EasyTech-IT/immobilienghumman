@@ -740,17 +740,32 @@
 
             ctx.strokeStyle = '#8ba9c7'; ctx.lineWidth = 1.3;
             ctx.beginPath(); ctx.moveTo(490, ctaY + u(24)); ctx.lineTo(490, ctaY + ctaH - u(24)); ctx.stroke();
-            const ctaContacts = [
-                ['whatsapp', inputs.whatsapp.value.trim(), 'WhatsApp'],
-                ['phone', inputs.phone.value.trim(), 'Telefon'],
+            const whatsapp = inputs.whatsapp.value.trim();
+            const phone = inputs.phone.value.trim();
+            const samePhoneNumber = whatsapp && phone &&
+                whatsapp.replace(/[^\d+]/g, '') === phone.replace(/[^\d+]/g, '');
+            const ctaContacts = samePhoneNumber
+                ? [['phone-whatsapp', phone, 'Telefon und WhatsApp']]
+                : [
+                    ['whatsapp', whatsapp, 'WhatsApp'],
+                    ['phone', phone, 'Telefon']
+                ];
+            ctaContacts.push(
                 ['email', inputs.email.value.trim(), 'E-Mail'],
                 ['site', inputs.site.value.trim(), 'Website']
-            ].filter(contact => contact[1]);
-            ctaContacts.forEach(([type, value, label], index) => {
+            );
+            const visibleCtaContacts = ctaContacts.filter(contact => contact[1]);
+            visibleCtaContacts.forEach(([type, value, label], index) => {
                 const cy = ctaY + u(35 + index * 36);
-                icon(type, 510, cy - u(17), type === 'whatsapp' ? '#38a852' : '#164a83');
+                if (type === 'phone-whatsapp') {
+                    icon('whatsapp', 510, cy - u(17), '#38a852');
+                    icon('phone', 532, cy - u(17), '#164a83');
+                } else {
+                    icon(type, 510, cy - u(17), type === 'whatsapp' ? '#38a852' : '#164a83');
+                }
                 ctx.fillStyle = '#173b63';
-                contactLines(value, 547, cy, 300, 2, label, isA4);
+                const textX = type === 'phone-whatsapp' ? 570 : 547;
+                contactLines(value, textX, cy, 847 - textX, 2, label, isA4);
             });
 
             const qrSize = u(104), qrX = 900, qrY = ctaY + u(33);
