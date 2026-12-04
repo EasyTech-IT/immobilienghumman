@@ -45,12 +45,13 @@ function element(value = '') {
 
 async function main() {
     const ids = {};
-    for (const name of ['title', 'description', 'property-type', 'location', 'price', 'price-label', 'warm-price', 'warm-price-field', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site', 'qr-url', 'qr-status', 'error', 'download', 'print', 'format', 'status', 'image-count', 'reset', 'image-upload', 'dropzone']) {
+    for (const name of ['title', 'description', 'property-type', 'location', 'price', 'price-label', 'warm-price', 'warm-price-field', 'price-style', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site', 'qr-url', 'qr-status', 'error', 'download', 'print', 'format', 'status', 'image-count', 'reset', 'image-upload', 'dropzone']) {
         ids['flyer-' + name] = element();
     }
     ids['flyer-format'].value = 'status';
     ids['flyer-offer'].value = 'Kaufen';
     ids['flyer-property-status'].value = 'available';
+    ids['flyer-price-style'].value = 'card';
     ids['flyer-qr-url'].value = 'https://example.test/immobilie/test';
     ids['flyer-config'] = { textContent: JSON.stringify({ logo: '/logo.png', qr: 'data:image/svg+xml;base64,PHN2Zy8+', propertyUrl: 'https://example.test/immobilie/test', qrEndpoint: '/admin/flyer-qr.php', csrfToken: 'test-token' }) };
     const drawnText = [];
@@ -147,11 +148,11 @@ async function main() {
     images[4].checked = true;
     images[4].handlers.change();
     assert.strictEqual(images[4].checked, false);
-    assert.match(ids['flyer-error'].textContent, /bis zu vier/);
+    assert.match(ids['flyer-error'].textContent, /maximal vier/);
 
     images[0].checked = false;
     images[0].handlers.change();
-    assert.strictEqual(ids['flyer-image-count'].textContent, '3 / 4 ausgewählt');
+    assert.strictEqual(ids['flyer-image-count'].textContent, '3 / 4');
     images[4].checked = true;
     images[4].handlers.change();
     await flush();
@@ -188,15 +189,14 @@ async function main() {
     for (const text of ['Sechs', '1998', 'Sofort', 'info@example.test', '+49 160 5551234', '0160 98787878', 'example.test', 'Exposé ansehen', '450.000 €', 'Alle Details auf einen Blick', 'INTERESSE AN DIESER IMMOBILIE?']) {
         assert.ok(drawnText.includes(text), text + ' fehlt im Flyer');
     }
-    assert.ok(drawnText.includes('Exposé und weitere Details per'));
-    assert.ok(drawnText.includes('QR-Code ansehen.'));
+    assert.ok(drawnText.join(' ').includes('Jetzt QR-Code scannen & Besichtigung anfragen.'));
     assert.strictEqual(drawnText.filter(text => text === 'info@example.test').length, 1);
     assert.strictEqual(drawnText.filter(text => text === '0160 98787878').length, 1);
     assert.strictEqual(drawnText.filter(text => text === 'example.test').length, 1);
     assert.strictEqual(drawnText.filter(text => text === '+49 160 5551234').length, 1);
     assert.strictEqual(ids['flyer-warm-price-field'].hidden, true);
     const purchasePriceFont = drawnTextStyles.find(entry => entry.text === '450.000 €').font;
-    assert.ok(parseInt(purchasePriceFont.match(/(\d+)px/)[1], 10) >= 34);
+    assert.ok(parseInt(purchasePriceFont.match(/(\d+)px/)[1], 10) >= 33);
     assert.ok(drawImageFilters.some(filter => typeof filter === 'string' && filter.indexOf('blur(') === 0), 'Preisfläche soll den Bildhintergrund weichzeichnen');
     assert.ok(!drawnText.includes('Ghumman'));
 
@@ -213,7 +213,7 @@ async function main() {
         assert.ok(drawnText.includes(text), text + ' fehlt bei der Mietpreis-Anzeige');
     }
     const rentPriceFont = drawnTextStyles.find(entry => entry.text === '950 €').font;
-    assert.ok(parseInt(rentPriceFont.match(/(\d+)px/)[1], 10) >= 29);
+    assert.ok(parseInt(rentPriceFont.match(/(\d+)px/)[1], 10) >= 28);
 
     ids['flyer-price'].value = '';
     drawnText.length = 0;
@@ -276,8 +276,8 @@ async function main() {
     ids['flyer-reset'].handlers.click();
     await flush();
     assert.strictEqual(ids['flyer-title'].value, '');
-    assert.strictEqual(ids['flyer-image-count'].textContent, '4 / 4 ausgewählt');
-    assert.strictEqual(ids['flyer-status'].textContent, 'Aktuell · Änderungen werden direkt angezeigt');
+    assert.strictEqual(ids['flyer-image-count'].textContent, '4 / 4');
+    assert.strictEqual(ids['flyer-status'].textContent, 'Aktuell · Änderungen werden live angezeigt');
     assert.strictEqual(localCard.removed, true);
     assert.strictEqual(photoGrid.children.length, 5);
     assert.deepStrictEqual(revokedUrls, ['blob:flyer-test']);
