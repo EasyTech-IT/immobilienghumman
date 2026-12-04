@@ -45,7 +45,7 @@ function element(value = '') {
 
 async function main() {
     const ids = {};
-    for (const name of ['title', 'description', 'property-type', 'location', 'price', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site', 'qr-url', 'qr-status', 'error', 'download', 'print', 'format', 'status', 'image-count', 'reset', 'image-upload', 'dropzone']) {
+    for (const name of ['title', 'description', 'property-type', 'location', 'price', 'price-label', 'warm-price', 'warm-price-field', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site', 'qr-url', 'qr-status', 'error', 'download', 'print', 'format', 'status', 'image-count', 'reset', 'image-upload', 'dropzone']) {
         ids['flyer-' + name] = element();
     }
     ids['flyer-format'].value = 'status';
@@ -54,10 +54,12 @@ async function main() {
     ids['flyer-qr-url'].value = 'https://example.test/immobilie/test';
     ids['flyer-config'] = { textContent: JSON.stringify({ logo: '/logo.png', qr: 'data:image/svg+xml;base64,PHN2Zy8+', propertyUrl: 'https://example.test/immobilie/test', qrEndpoint: '/admin/flyer-qr.php', csrfToken: 'test-token' }) };
     const drawnText = [];
+    const drawnImages = [];
     const context2d = new Proxy({
         measureText: text => ({ width: text.length * 10 }),
         createLinearGradient: () => ({ addColorStop() {} }),
-        fillText: text => drawnText.push(text)
+        fillText: text => drawnText.push(text),
+        drawImage: (...args) => drawnImages.push(args)
     }, {
         get(target, prop) { return prop in target ? target[prop] : () => {}; },
         set(target, prop, value) { target[prop] = value; return true; }
@@ -87,7 +89,11 @@ async function main() {
     ids['flyer-image-empty'] = null;
     class Image {
         constructor() { this.width = 100; this.height = 100; }
-        set src(url) { queueMicrotask(() => url === '/broken' ? this.onerror() : this.onload()); }
+        set src(url) {
+            this.url = url;
+            if (url === '/image0') { this.width = 300; this.height = 100; }
+            queueMicrotask(() => url === '/broken' ? this.onerror() : this.onload());
+        }
     }
     const document = {
         getElementById: id => ids[id],
@@ -114,6 +120,9 @@ async function main() {
     assert.strictEqual(ids['flyer-download'].disabled, false);
     assert.ok(!drawnText.includes('Auf Anfrage'));
     assert.ok(!drawnText.includes('Immobilienangebot'));
+    const heroImage = drawnImages.find(args => args.length === 9 && args[0].url === '/image0');
+    assert.ok(heroImage);
+    assert.ok(heroImage[1] > (heroImage[0].width - heroImage[3]) / 2, 'Hauptbild soll den Bildausschnitt nach rechts verschieben');
 
     images[4].checked = true;
     images[4].handlers.change();
@@ -155,21 +164,49 @@ async function main() {
     ids['flyer-features'].handlers.input();
     await flush();
     assert.strictEqual(ids['flyer-download'].disabled, false);
-    for (const text of ['Sechs', '1998', 'Sofort', 'info@example.test', '+49 160 5551234', '0160 98787878', 'example.test', 'Exposé ansehen', '450.000 €', 'Interesse an dieser Immobilie?']) {
+    for (const text of ['Sechs', '1998', 'Sofort', 'info@example.test', '+49 160 5551234', '0160 98787878', 'example.test', 'Exposé ansehen', '450.000 €', 'Alle Details auf einen Blick', 'INTERESSE AN DIESER IMMOBILIE?']) {
         assert.ok(drawnText.includes(text), text + ' fehlt im Flyer');
     }
-    assert.ok(drawnText.join(' ').includes('Kontaktieren Sie uns für weitere Informationen oder einen Besichtigungstermin.'));
-    assert.strictEqual(drawnText.filter(text => text === 'info@example.test').length, 2);
-    assert.strictEqual(drawnText.filter(text => text === '0160 98787878').length, 2);
-    assert.strictEqual(drawnText.filter(text => text === 'example.test').length, 2);
+    assert.ok(drawnText.includes('Exposé und weitere Details per'));
+    assert.ok(drawnText.includes('QR-Code ansehen.'));
+    assert.strictEqual(drawnText.filter(text => text === 'info@example.test').length, 1);
+    assert.strictEqual(drawnText.filter(text => text === '0160 98787878').length, 1);
+    assert.strictEqual(drawnText.filter(text => text === 'example.test').length, 1);
     assert.strictEqual(drawnText.filter(text => text === '+49 160 5551234').length, 1);
+    assert.strictEqual(ids['flyer-warm-price-field'].hidden, true);
     assert.ok(!drawnText.includes('Ghumman'));
+
+    ids['flyer-offer'].value = 'Mieten';
+    ids['flyer-price'].value = '950 €';
+    ids['flyer-warm-price'].value = '1.250 €';
+    drawnText.length = 0;
+    ids['flyer-offer'].handlers.change();
+    await flush();
+    assert.strictEqual(ids['flyer-price-label'].textContent, 'Kaltmiete / Monat');
+    assert.strictEqual(ids['flyer-warm-price-field'].hidden, false);
+    for (const text of ['KALTMIETE / MONAT', 'WARMMIETE / MONAT', '950 €', '1.250 €']) {
+        assert.ok(drawnText.includes(text), text + ' fehlt bei der Mietpreis-Anzeige');
+    }
+
+    ids['flyer-price'].value = '';
+    drawnText.length = 0;
+    ids['flyer-price'].handlers.input();
+    await flush();
+    assert.ok(drawnText.includes('WARMMIETE / MONAT'));
+    assert.ok(!drawnText.includes('KALTMIETE / MONAT'));
+
+    ids['flyer-offer'].value = 'Kaufen';
+    drawnText.length = 0;
+    ids['flyer-offer'].handlers.change();
+    await flush();
+    assert.strictEqual(ids['flyer-warm-price-field'].hidden, true);
+    assert.ok(!drawnText.includes('WARMMIETE / MONAT'));
 
     ids['flyer-whatsapp'].value = '0160-98787878';
     drawnText.length = 0;
     ids['flyer-whatsapp'].handlers.input();
     await flush();
-    assert.strictEqual(drawnText.filter(text => text === '0160 98787878').length, 2);
+    assert.strictEqual(drawnText.filter(text => text === '0160 98787878').length, 1);
     ids['flyer-whatsapp'].value = '+49 160 5551234';
     ids['flyer-whatsapp'].handlers.input();
     await flush();

@@ -13,7 +13,7 @@ if ($hasId && $id === false) {
     http_response_code(400);
 }
 if ($id !== false && $id !== null && $id > 0) {
-    $stmt = db()->prepare('SELECT id, title, slug, type, location, offer_type, price, area, rooms, bathrooms, available_from, features, extra_data, main_image, images, status FROM properties WHERE id = ?');
+    $stmt = db()->prepare('SELECT id, title, slug, type, location, offer_type, price, warm_rent, area, rooms, bathrooms, available_from, features, extra_data, main_image, images, status FROM properties WHERE id = ?');
     $stmt->execute([$id]);
     $property = $stmt->fetch() ?: null;
     if (!$property) {
@@ -51,6 +51,11 @@ $e = static function ($value): string {
         $value = '';
     }
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+};
+$flyerMoney = static function ($value): string {
+    $amount = (float)$value;
+    $decimals = $amount === floor($amount) ? 0 : 2;
+    return number_format($amount, $decimals, ',', '.') . ' €';
 };
 $assetVersion = static function (string $path): int {
     return is_file($path) ? (int)filemtime($path) : 1;
@@ -110,7 +115,8 @@ $activePage = 'flyer';
                 <div class="form-row">
                     <div><label for="flyer-property-type">Objektart</label><input id="flyer-property-type" type="text" maxlength="40" value="<?= $e($property['type'] ?? '') ?>"></div>
                     <div><label for="flyer-location">Ort oder Stadtteil</label><input id="flyer-location" type="text" maxlength="50" value="<?= $e($property['location'] ?? '') ?>"></div>
-                    <div><label for="flyer-price">Preis</label><input id="flyer-price" type="text" maxlength="35" value="<?= $e((float)$property['price'] > 0 ? number_format((float)$property['price'], 0, ',', '.') . ' €' : '') ?>"></div>
+                    <div><label id="flyer-price-label" for="flyer-price"><?= $property['offer_type'] === 'miete' ? 'Kaltmiete / Monat' : ($property['offer_type'] === 'kauf' ? 'Kaufpreis' : 'Preis') ?></label><input id="flyer-price" type="text" maxlength="35" value="<?= $e((float)$property['price'] > 0 ? $flyerMoney($property['price']) : '') ?>"></div>
+                    <div id="flyer-warm-price-field" <?= $property['offer_type'] === 'miete' ? '' : 'hidden' ?>><label for="flyer-warm-price">Warmmiete / Monat (optional)</label><input id="flyer-warm-price" type="text" maxlength="35" value="<?= $e((float)($property['warm_rent'] ?? 0) > 0 ? $flyerMoney($property['warm_rent']) : '') ?>"></div>
                     <div><label for="flyer-rooms">Zimmer</label><input id="flyer-rooms" type="text" maxlength="20" value="<?= $e((float)$property['rooms'] > 0 ? rtrim(rtrim(number_format((float)$property['rooms'], 1, ',', ''), '0'), ',') : '') ?>"></div>
                     <div><label for="flyer-area">Fläche in m²</label><input id="flyer-area" type="text" maxlength="20" value="<?= $e((float)$property['area'] > 0 ? rtrim(rtrim(number_format((float)$property['area'], 1, ',', ''), '0'), ',') : '') ?>"></div>
                     <div><label for="flyer-bedrooms">Schlafzimmer</label><input id="flyer-bedrooms" type="text" maxlength="10" value="<?= $e($extra['bedrooms'] ?? '') ?>"></div>

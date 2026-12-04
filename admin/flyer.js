@@ -14,7 +14,9 @@
     const uploadInput = document.getElementById('flyer-image-upload');
     const dropzone = document.getElementById('flyer-dropzone');
     const qrStatus = document.getElementById('flyer-qr-status');
-    const fields = ['title', 'description', 'property-type', 'location', 'price', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site', 'qr-url'];
+    const priceLabel = document.getElementById('flyer-price-label');
+    const warmPriceField = document.getElementById('flyer-warm-price-field');
+    const fields = ['title', 'description', 'property-type', 'location', 'price', 'warm-price', 'rooms', 'area', 'bedrooms', 'bathrooms', 'plot', 'year', 'availability', 'offer', 'property-status', 'features', 'whatsapp', 'phone', 'email', 'site', 'qr-url'];
     const inputs = Object.fromEntries(fields.map(name => [name, document.getElementById('flyer-' + name)]));
     const initialValues = Object.fromEntries(fields.map(name => [name, inputs[name].value]));
     const photoItems = [...photoGrid.querySelectorAll('input[name="flyer-image"]')].map((input, index) => ({
@@ -274,10 +276,17 @@
         ctx.roundRect(x, y, w, h, r);
     }
 
-    function imageCover(image, x, y, w, h) {
+    function imageCover(image, x, y, w, h, focusX = .5) {
         const scale = Math.max(w / image.width, h / image.height);
         const sw = w / scale, sh = h / scale;
-        ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, x, y, w, h);
+        const sx = (image.width - sw) * Math.max(0, Math.min(1, focusX));
+        ctx.drawImage(image, sx, (image.height - sh) / 2, sw, sh, x, y, w, h);
+    }
+
+    function syncPriceFields() {
+        const isRent = inputs.offer.value === 'Mieten';
+        warmPriceField.hidden = !isRent;
+        priceLabel.textContent = isRent ? 'Kaltmiete / Monat' : inputs.offer.value === 'Kaufen' ? 'Kaufpreis' : 'Preis';
     }
 
     function lines(text, x, y, width, lineHeight, maxLines, label) {
@@ -531,6 +540,7 @@
             const location = inputs.location.value.trim();
             const description = inputs.description.value.trim();
             const price = inputs.price.value.trim();
+            const warmPrice = inputs['warm-price'].value.trim();
             const features = inputs.features.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
             const extraDetails = [
                 inputs.bedrooms.value.trim() ? inputs.bedrooms.value.trim() + ' Schlafzimmer' : '',
@@ -578,12 +588,13 @@
             ctx.save();
             rounded(25, photoY, 1030, photoH, 26); ctx.clip();
             ctx.fillStyle = '#eaf2fa'; ctx.fillRect(25, photoY, 1030, photoH);
-            if (photos.length) imageCover(photos[0], 25, photoY, 1030, photoH);
-            // Sanfter heller Verlauf links für Textlesbarkeit, Foto bleibt rechts sichtbar.
-            const heroWash = ctx.createLinearGradient(25, photoY, 790, photoY);
+            if (photos.length) imageCover(photos[0], 25, photoY, 1030, photoH, .62);
+            // Text bleibt links lesbar; die rechte Bildseite bleibt klar erkennbar.
+            const heroWash = ctx.createLinearGradient(25, photoY, 750, photoY);
             heroWash.addColorStop(0, 'rgba(239,246,255,.98)');
-            heroWash.addColorStop(.53, 'rgba(239,246,255,.91)');
-            heroWash.addColorStop(.78, 'rgba(239,246,255,.48)');
+            heroWash.addColorStop(.5, 'rgba(239,246,255,.94)');
+            heroWash.addColorStop(.78, 'rgba(239,246,255,.72)');
+            heroWash.addColorStop(.92, 'rgba(239,246,255,.35)');
             heroWash.addColorStop(1, 'rgba(239,246,255,0)');
             ctx.fillStyle = heroWash; ctx.fillRect(25, photoY, 1030, photoH);
             // Zarte blaue geometrische Flächen im Hintergrund.
@@ -614,17 +625,35 @@
                 const accentY = Math.min(photoY + photoH - u(10), photoY + photoH - u(45) + locationHeight + u(5));
                 ctx.fillStyle = '#2877d5'; rounded(60, accentY, 70, u(5), u(3)); ctx.fill();
             }
-            if (price) {
-                const priceWidth = 270, priceHeight = u(66);
-                const priceX = 755, priceY = photoY + photoH - priceHeight - u(20);
+            const isRent = inputs.offer.value === 'Mieten';
+            const hasColdPrice = price !== '';
+            const hasWarmPrice = isRent && warmPrice !== '';
+            const hasBothRentPrices = hasColdPrice && hasWarmPrice;
+            if (hasColdPrice || hasWarmPrice) {
+                const priceWidth = 300, priceHeight = u(hasBothRentPrices ? 88 : 66);
+                const priceX = 725, priceY = photoY + photoH - priceHeight - u(20);
                 ctx.shadowColor = 'rgba(15,42,71,.16)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
                 ctx.fillStyle = 'rgba(255,255,255,.97)'; rounded(priceX, priceY, priceWidth, priceHeight, 13); ctx.fill();
                 ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-                ctx.fillStyle = '#60778b'; ctx.font = `700 ${fs(11)}px Montserrat, sans-serif`;
-                const priceLabel = inputs.offer.value === 'Mieten' ? 'MIETE / MONAT' : inputs.offer.value === 'Kaufen' ? 'KAUFPREIS' : 'PREIS';
-                ctx.fillText(priceLabel, priceX + 18, priceY + u(23));
-                ctx.fillStyle = '#12345b'; ctx.font = `800 ${fs(27)}px Montserrat, sans-serif`;
-                ctx.fillText(price, priceX + 18, priceY + u(49));
+                const primaryPriceLabel = isRent
+                    ? hasColdPrice ? 'KALTMIETE / MONAT' : 'WARMMIETE / MONAT'
+                    : inputs.offer.value === 'Kaufen' ? 'KAUFPREIS' : 'PREIS';
+                ctx.fillStyle = '#526e86'; ctx.font = `700 ${fs(hasBothRentPrices ? 10 : 11)}px Montserrat, sans-serif`;
+                ctx.fillText(primaryPriceLabel, priceX + 16, priceY + (hasBothRentPrices ? u(26) : u(23)));
+                ctx.fillStyle = '#12345b'; ctx.font = `800 ${fs(hasBothRentPrices ? 19 : 27)}px Montserrat, sans-serif`;
+                ctx.textAlign = 'right';
+                ctx.fillText(hasColdPrice ? price : warmPrice, priceX + priceWidth - 16, priceY + (hasBothRentPrices ? u(29) : u(49)));
+                ctx.textAlign = 'left';
+                if (hasBothRentPrices) {
+                    ctx.strokeStyle = '#d7e2ee'; ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(priceX + 15, priceY + u(43)); ctx.lineTo(priceX + priceWidth - 15, priceY + u(43)); ctx.stroke();
+                    ctx.fillStyle = '#526e86'; ctx.font = `700 ${fs(10)}px Montserrat, sans-serif`;
+                    ctx.fillText('WARMMIETE / MONAT', priceX + 16, priceY + u(68));
+                    ctx.fillStyle = '#12345b'; ctx.font = `800 ${fs(19)}px Montserrat, sans-serif`;
+                    ctx.textAlign = 'right';
+                    ctx.fillText(warmPrice, priceX + priceWidth - 16, priceY + u(71));
+                    ctx.textAlign = 'left';
+                }
             }
             ctx.restore();
 
@@ -734,39 +763,16 @@
             ctx.fillStyle = 'rgba(65,139,220,.12)';
             ctx.beginPath(); ctx.moveTo(25, ctaY + ctaH); ctx.lineTo(25, ctaY + ctaH - u(40)); ctx.lineTo(80, ctaY + ctaH); ctx.closePath(); ctx.fill();
             ctx.fillStyle = '#12345b'; ctx.font = `800 ${fs(24)}px Montserrat, sans-serif`;
-            lines('Interesse an dieser Immobilie?', 60, ctaY + u(43), 400, u(29), 2, 'Kontaktüberschrift');
+            lines('Alle Details auf einen Blick', 60, ctaY + u(43), 400, u(29), 2, 'Kontaktüberschrift');
             ctx.fillStyle = '#294b6b'; ctx.font = `500 ${fs(15)}px Montserrat, sans-serif`;
-            lines('Kontaktieren Sie uns für weitere Informationen oder einen Besichtigungstermin.', 60, ctaY + u(80), 390, u(22), 3, 'Kontakttext');
+            lines('Bilder und Objektinformationen finden Sie auf der verlinkten Objektseite.', 60, ctaY + u(80), 390, u(22), 3, 'Kontakttext');
 
             ctx.strokeStyle = '#8ba9c7'; ctx.lineWidth = 1.3;
             ctx.beginPath(); ctx.moveTo(490, ctaY + u(24)); ctx.lineTo(490, ctaY + ctaH - u(24)); ctx.stroke();
-            const whatsapp = inputs.whatsapp.value.trim();
-            const phone = inputs.phone.value.trim();
-            const samePhoneNumber = whatsapp && phone &&
-                whatsapp.replace(/[^\d+]/g, '') === phone.replace(/[^\d+]/g, '');
-            const ctaContacts = samePhoneNumber
-                ? [['phone-whatsapp', phone, 'Telefon und WhatsApp']]
-                : [
-                    ['whatsapp', whatsapp, 'WhatsApp'],
-                    ['phone', phone, 'Telefon']
-                ];
-            ctaContacts.push(
-                ['email', inputs.email.value.trim(), 'E-Mail'],
-                ['site', inputs.site.value.trim(), 'Website']
-            );
-            const visibleCtaContacts = ctaContacts.filter(contact => contact[1]);
-            visibleCtaContacts.forEach(([type, value, label], index) => {
-                const cy = ctaY + u(35 + index * 36);
-                if (type === 'phone-whatsapp') {
-                    icon('whatsapp', 510, cy - u(17), '#38a852');
-                    icon('phone', 532, cy - u(17), '#164a83');
-                } else {
-                    icon(type, 510, cy - u(17), type === 'whatsapp' ? '#38a852' : '#164a83');
-                }
-                ctx.fillStyle = '#173b63';
-                const textX = type === 'phone-whatsapp' ? 570 : 547;
-                contactLines(value, textX, cy, 847 - textX, 2, label, isA4);
-            });
+            ctx.fillStyle = '#12345b'; ctx.font = `800 ${fs(15)}px Montserrat, sans-serif`;
+            ctx.fillText('INTERESSE AN DIESER IMMOBILIE?', 520, ctaY + u(65));
+            ctx.fillStyle = '#294b6b'; ctx.font = `500 ${fs(13)}px Montserrat, sans-serif`;
+            lines('Exposé und weitere Details per QR-Code ansehen.', 520, ctaY + u(96), 300, u(19), 2, 'QR-Hinweis');
 
             const qrSize = u(104), qrX = 900, qrY = ctaY + u(33);
             drawArrow(850, ctaY + u(65), 32);
@@ -791,21 +797,35 @@
             ctx.fillStyle = '#12345b'; ctx.fillRect(0, footerY, 1080, h - footerY);
             ctx.fillStyle = '#2877d5';
             ctx.beginPath(); ctx.moveTo(1000, footerY); ctx.lineTo(1080, footerY); ctx.lineTo(1080, h); ctx.lineTo(1030, h); ctx.closePath(); ctx.fill();
-            const footerContacts = [
-                ['email', inputs.email.value.trim()],
-                ['phone', inputs.phone.value.trim()],
-                ['site', inputs.site.value.trim()]
-            ].filter(contact => contact[1]);
-            const footerWidth = 970 / Math.max(footerContacts.length, 1);
-            footerContacts.forEach(([type, value], index) => {
+            const whatsapp = inputs.whatsapp.value.trim();
+            const phone = inputs.phone.value.trim();
+            const samePhoneNumber = whatsapp && phone &&
+                whatsapp.replace(/[^\d+]/g, '') === phone.replace(/[^\d+]/g, '');
+            const footerContacts = [['email', inputs.email.value.trim(), 'E-Mail']];
+            if (samePhoneNumber) {
+                footerContacts.push(['phone-whatsapp', phone, 'Telefon und WhatsApp']);
+            } else {
+                if (whatsapp) footerContacts.push(['whatsapp', whatsapp, 'WhatsApp']);
+                if (phone) footerContacts.push(['phone', phone, 'Telefon']);
+            }
+            footerContacts.push(['site', inputs.site.value.trim(), 'Website']);
+            const visibleFooterContacts = footerContacts.filter(contact => contact[1]);
+            const footerWidth = 970 / Math.max(visibleFooterContacts.length, 1);
+            visibleFooterContacts.forEach(([type, value, label], index) => {
                 const x = 45 + index * footerWidth;
                 if (index > 0) {
                     ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 1;
                     ctx.beginPath(); ctx.moveTo(x - 16, footerY + u(25)); ctx.lineTo(x - 16, footerY + u(72)); ctx.stroke();
                 }
-                icon(type, x, footerY + u(30), '#ffffff');
+                if (type === 'phone-whatsapp') {
+                    icon('whatsapp', x, footerY + u(30), '#38a852');
+                    icon('phone', x + 20, footerY + u(30), '#ffffff');
+                } else {
+                    icon(type, x, footerY + u(30), type === 'whatsapp' ? '#38a852' : '#ffffff');
+                }
                 ctx.fillStyle = '#ffffff'; ctx.font = `600 ${fs(13)}px Montserrat, sans-serif`;
-                contactLines(value, x + 36, footerY + u(52), footerWidth - 48, 2, type === 'email' ? 'E-Mail' : type === 'phone' ? 'Telefon' : 'Website', isA4);
+                const textX = type === 'phone-whatsapp' ? x + 56 : x + 36;
+                contactLines(value, textX, footerY + u(52), footerWidth - (textX - x) - 12, 2, label, isA4);
             });
             ready = true; download.disabled = false; print.disabled = false;
             status.textContent = 'Aktuell · Änderungen werden direkt angezeigt';
@@ -819,7 +839,12 @@
 
     photoItems.forEach(wirePhotoItem);
     updateImageCount();
-    Object.entries(inputs).filter(([name]) => name !== 'qr-url').forEach(([, input]) => input.addEventListener('input', render));
+    syncPriceFields();
+    Object.entries(inputs).filter(([name]) => name !== 'qr-url' && name !== 'offer').forEach(([, input]) => input.addEventListener('input', render));
+    inputs.offer.addEventListener('change', () => {
+        syncPriceFields();
+        render();
+    });
     format.addEventListener('change', render);
     inputs['qr-url'].addEventListener('input', () => {
         window.clearTimeout(qrTimer);
@@ -845,6 +870,7 @@
     reset.addEventListener('click', () => {
         if (!window.confirm('Alle Änderungen an diesem Flyer zurücksetzen?')) return;
         fields.forEach(name => { inputs[name].value = initialValues[name]; });
+        syncPriceFields();
         photoItems.filter(item => item.isLocal).forEach(item => {
             cache.delete(item.src);
             URL.revokeObjectURL(item.src);
