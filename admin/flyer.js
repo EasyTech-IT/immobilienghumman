@@ -411,7 +411,7 @@
         : "Preis";
   }
 
-  function lines(text, x, y, width, lineHeight, maxLines, label) {
+  function wrapLines(text, width) {
     const words = text.trim().split(/\s+/).filter(Boolean);
     const output = [];
     let line = "";
@@ -425,6 +425,11 @@
       }
     }
     if (line) output.push(line);
+    return output;
+  }
+
+  function lines(text, x, y, width, lineHeight, maxLines, label) {
+    const output = wrapLines(text, width);
     if (label && output.length > maxLines) {
       throw new Error(
         label + " ist zu lang für den Flyer. Bitte kürzen Sie die Angabe.",
@@ -873,11 +878,10 @@
       ctx.fillRect(25, photoY, 1030, photoH);
       if (photos.length) imageCover(photos[0], 25, photoY, 1030, photoH, 0.62);
 
-      const heroWash = ctx.createLinearGradient(25, photoY, 980, photoY);
+      const heroWash = ctx.createLinearGradient(25, photoY, 1055, photoY);
       heroWash.addColorStop(0, "rgba(212,236,252,.98)");
-      heroWash.addColorStop(0.52, "rgba(212,236,252,.96)");
-      heroWash.addColorStop(0.69, "rgba(212,236,252,.90)");
-      heroWash.addColorStop(0.86, "rgba(212,236,252,.38)");
+      heroWash.addColorStop(0.27, "rgba(212,236,252,.98)");
+      heroWash.addColorStop(0.38, "rgba(212,236,252,0)");
       heroWash.addColorStop(1, "rgba(212,236,252,0)");
       ctx.fillStyle = heroWash;
       ctx.fillRect(25, photoY, 1030, photoH);
@@ -893,7 +897,7 @@
       if (badge) {
         ctx.font = `700 ${fs(15)}px Montserrat, sans-serif`;
         const badgeWidth = Math.min(
-          290,
+          245,
           Math.max(150, ctx.measureText(badge).width + 58),
         );
         ctx.fillStyle = "#16a34a";
@@ -919,24 +923,60 @@
       if (propertyType) {
         ctx.fillStyle = "#174364";
         ctx.font = `700 ${fs(13)}px Montserrat, sans-serif`;
-        ctx.fillText(
+        lines(
           propertyType.toLocaleUpperCase("de-DE"),
           60,
           photoY + u(112),
+          245,
+          u(17),
+          2,
+          "Objektart",
         );
       }
-      let subtitleY = photoY + u(164);
+
+      const heroTextWidth = 245;
+      const titleY = photoY + u(150);
+      let heroTextLayout = null;
+      for (let subtitleSize = fs(14); subtitleSize >= fs(12) && !heroTextLayout; subtitleSize--) {
+        ctx.font = `600 ${subtitleSize}px Montserrat, sans-serif`;
+        const subtitleLines = wrapLines(subtitle, heroTextWidth);
+        const subtitleFits = subtitleLines.length <= 4 &&
+          subtitleLines.every((line) => ctx.measureText(line).width <= heroTextWidth);
+        if (!subtitleFits) continue;
+        const subtitleLineHeight = subtitleSize * 1.35;
+        for (let titleSize = fs(38); titleSize >= fs(19); titleSize--) {
+          ctx.font = `800 ${titleSize}px Montserrat, sans-serif`;
+          const titleLines = wrapLines(title, heroTextWidth);
+          const titleLineHeight = titleSize * 1.15;
+          const subtitleY = titleLines.length
+            ? titleY + (titleLines.length - 1) * titleLineHeight + u(26)
+            : titleY;
+          const lastY = subtitleLines.length
+            ? subtitleY + (subtitleLines.length - 1) * subtitleLineHeight
+            : titleLines.length
+              ? titleY + (titleLines.length - 1) * titleLineHeight
+              : titleY;
+          if (titleLines.length <= 6 &&
+              titleLines.every((line) => ctx.measureText(line).width <= heroTextWidth) &&
+              lastY <= photoY + u(325)) {
+            heroTextLayout = { titleSize, titleLineHeight, subtitleSize, subtitleLineHeight, subtitleY };
+            break;
+          }
+        }
+      }
+      if (!heroTextLayout) {
+        throw new Error("Überschrift oder Untertitel ist zu lang für den Flyer. Bitte kürzen Sie die Angabe.");
+      }
       if (title) {
         ctx.fillStyle = "#061d4b";
-        ctx.font = `800 ${fs(42)}px Montserrat, sans-serif`;
-        const titleHeight = lines(title, 58, photoY + u(164), 620, u(48), 3, "Überschrift");
-        subtitleY += titleHeight - u(12);
+        ctx.font = `800 ${heroTextLayout.titleSize}px Montserrat, sans-serif`;
+        lines(title, 58, titleY, heroTextWidth, heroTextLayout.titleLineHeight, 6, "Überschrift");
       }
 
       if (subtitle) {
         ctx.fillStyle = "#0c2d55";
-        ctx.font = `600 ${fs(17)}px Montserrat, sans-serif`;
-        lines(subtitle, 58, subtitleY, 595, u(22), 2, "Untertitel");
+        ctx.font = `600 ${heroTextLayout.subtitleSize}px Montserrat, sans-serif`;
+        lines(subtitle, 58, heroTextLayout.subtitleY, heroTextWidth, heroTextLayout.subtitleLineHeight, 4, "Untertitel");
       }
 
       const isRent = inputs.offer.value === "Mieten";
@@ -953,7 +993,7 @@
           location,
           91,
           photoY + photoH - u(38),
-          530,
+          212,
           u(24),
           2,
           "Ort oder Stadtteil",

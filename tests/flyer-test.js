@@ -66,10 +66,15 @@ async function main() {
     const drawnImages = [];
     const drawImageFilters = [];
     const strokedPaths = [];
+    const gradients = [];
     let currentPath = [];
     const context2d = new Proxy({
         measureText: text => ({ width: text.length * 7 }),
-        createLinearGradient: () => ({ addColorStop() {} }),
+        createLinearGradient: (...coordinates) => {
+            const gradient = { coordinates, stops: [], addColorStop(offset, color) { this.stops.push({ offset, color }); } };
+            gradients.push(gradient);
+            return gradient;
+        },
         fillText: (text, x, y) => {
             drawnText.push(text);
             drawnTextStyles.push({ text, font: context2d.font, color: context2d.fillStyle });
@@ -159,6 +164,10 @@ async function main() {
     const heroImage = drawnImages.find(args => args.length === 9 && args[0].url === '/image0');
     assert.ok(heroImage);
     assert.ok(heroImage[1] > (heroImage[0].width - heroImage[3]) / 2, 'Hauptbild soll den Bildausschnitt nach rechts verschieben');
+    const heroGradient = gradients.find(gradient => gradient.coordinates[0] === 25 && gradient.coordinates[2] === 1055 && gradient.coordinates[1] === gradient.coordinates[3]);
+    assert.ok(heroGradient);
+    assert.ok(heroGradient.stops.some(stop => stop.offset === 0.27 && stop.color.endsWith('.98)')));
+    assert.ok(heroGradient.stops.some(stop => stop.offset === 0.38 && stop.color.endsWith(',0)')), 'Bild muss rechts nach dem Übergang vollständig sichtbar sein');
 
     images[4].checked = true;
     images[4].handlers.change();
@@ -251,8 +260,28 @@ async function main() {
     const titlePosition = drawnTextPositions.find(entry => entry.text === 'Ein schöner Ort');
     const subtitlePosition = drawnTextPositions.find(entry => entry.text === 'Wohnen mit Ausblick');
     assert.ok(subtitlePosition.y > titlePosition.y, 'Untertitel muss unter der Überschrift stehen');
+    assert.ok(titlePosition.x + 7 * titlePosition.text.length <= 303, 'Überschrift bleibt im farbigen Bereich');
+    assert.ok(subtitlePosition.x + 7 * subtitlePosition.text.length <= 303, 'Untertitel bleibt im farbigen Bereich');
     assert.strictEqual(drawnTextStyles.find(entry => entry.text === 'Ein schöner Ort').color, '#061d4b');
     assert.strictEqual(drawnTextStyles.find(entry => entry.text === 'Wohnen mit Ausblick').color, '#0c2d55');
+    ids['flyer-title'].value = 'Neues Lebensgefühl: Erstbezug in Altenstadt';
+    ids['flyer-subtitle'].value = 'Moderne Wohnung mit großem Balkon';
+    drawnText.length = 0;
+    drawnTextPositions.length = 0;
+    ids['flyer-subtitle'].handlers.input();
+    await flush();
+    assert.strictEqual(ids['flyer-download'].disabled, false);
+    const wrappedTitle = drawnTextPositions.filter(entry => ['Neues Lebensgefühl: Erstbezug in', 'Altenstadt'].includes(entry.text));
+    const wrappedSubtitle = drawnTextPositions.find(entry => entry.text === 'Moderne Wohnung mit großem Balkon');
+    assert.ok(wrappedTitle.length > 1 && wrappedSubtitle);
+    assert.ok(wrappedSubtitle.y > Math.max(...wrappedTitle.map(entry => entry.y)), 'Untertitel darf den mehrzeiligen Titel nicht überlappen');
+    ids['flyer-title'].value = 'W'.repeat(80);
+    ids['flyer-title'].handlers.input();
+    await flush();
+    assert.strictEqual(ids['flyer-download'].disabled, true);
+    assert.match(ids['flyer-error'].textContent, /Überschrift oder Untertitel/);
+    ids['flyer-title'].value = 'Ein schöner Ort';
+    ids['flyer-subtitle'].value = 'Wohnen mit Ausblick';
     ids['flyer-qr-title'].value = 'x'.repeat(40);
     ids['flyer-qr-title'].handlers.input();
     await flush();
