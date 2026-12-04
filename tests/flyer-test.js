@@ -141,6 +141,9 @@ async function main() {
     assert.strictEqual(ids['flyer-download'].disabled, false);
     assert.ok(!drawnText.includes('Auf Anfrage'));
     assert.ok(!drawnText.includes('Immobilienangebot'));
+    for (const emptyFact of ['Wohnfläche', 'Zimmer', 'Verfügbarkeit', 'Baujahr']) {
+        assert.ok(!drawnText.includes(emptyFact), emptyFact + ' darf ohne Wert nicht erscheinen');
+    }
     const heroImage = drawnImages.find(args => args.length === 9 && args[0].url === '/image0');
     assert.ok(heroImage);
     assert.ok(heroImage[1] > (heroImage[0].width - heroImage[3]) / 2, 'Hauptbild soll den Bildausschnitt nach rechts verschieben');
@@ -175,6 +178,10 @@ async function main() {
     ids['flyer-features'].value = 'Eins\nZwei\nDrei\nVier\nFünf\nSechs';
     ids['flyer-year'].value = '1998';
     ids['flyer-availability'].value = 'Sofort';
+    ids['flyer-bedrooms'].value = '3';
+    ids['flyer-bathrooms'].value = '2';
+    ids['flyer-plot'].value = '520';
+    ids['flyer-description'].value = 'Moderne, helle Wohnung mit großem Balkon in ruhiger Lage.';
     ids['flyer-email'].value = 'info@example.test';
     ids['flyer-whatsapp'].value = '+49 160 5551234';
     ids['flyer-phone'].value = '0160 98787878';
@@ -186,14 +193,20 @@ async function main() {
     ids['flyer-features'].handlers.input();
     await flush();
     assert.strictEqual(ids['flyer-download'].disabled, false);
-    for (const text of ['Sechs', '1998', 'Sofort', 'info@example.test', '+49 160 5551234', '0160 98787878', 'example.test', 'Exposé ansehen', '450.000 €', 'Alle Details auf einen Blick', 'INTERESSE AN DIESER IMMOBILIE?']) {
+    for (const text of ['Sechs', '1998', 'Sofort', 'info@example.test', '+49 160 5551234', '0160 98787878', 'example.test', 'Exposé ansehen', '450.000 €', 'JETZT BESICHTIGUNG ANFRAGEN', 'Interesse an dieser Immobilie?', 'Direkt zum Exposé', 'Mit Kamera scannen']) {
         assert.ok(drawnText.includes(text), text + ' fehlt im Flyer');
     }
-    assert.ok(drawnText.join(' ').includes('Jetzt QR-Code scannen & Besichtigung anfragen.'));
+    assert.ok(drawnText.join(' ').includes('Scannen Sie den QR-Code für weitere Bilder'));
+    for (const detail of ['3 Schlafzimmer', '2 Badezimmer', '520 m² Grundstück', 'Moderne, helle Wohnung']) {
+        assert.ok(drawnText.join(' ').includes(detail), detail + ' fehlt im Objektbereich');
+    }
     assert.strictEqual(drawnText.filter(text => text === 'info@example.test').length, 1);
     assert.strictEqual(drawnText.filter(text => text === '0160 98787878').length, 1);
     assert.strictEqual(drawnText.filter(text => text === 'example.test').length, 1);
     assert.strictEqual(drawnText.filter(text => text === '+49 160 5551234').length, 1);
+    for (const label of ['E-MAIL', 'TELEFON', 'WHATSAPP', 'WEBSITE']) {
+        assert.ok(drawnText.includes(label), label + ' fehlt im Kontakt-Footer');
+    }
     assert.strictEqual(ids['flyer-warm-price-field'].hidden, true);
     const purchasePriceFont = drawnTextStyles.find(entry => entry.text === '450.000 €').font;
     assert.ok(parseInt(purchasePriceFont.match(/(\d+)px/)[1], 10) >= 33);
@@ -214,6 +227,15 @@ async function main() {
     }
     const rentPriceFont = drawnTextStyles.find(entry => entry.text === '950 €').font;
     assert.ok(parseInt(rentPriceFont.match(/(\d+)px/)[1], 10) >= 28);
+
+    ids['flyer-price-style'].value = 'pill';
+    drawnText.length = 0;
+    ids['flyer-price-style'].handlers.input();
+    await flush();
+    assert.ok(drawnText.includes('Kaltmiete 950 €  ·  Warmmiete 1.250 €'));
+    ids['flyer-price-style'].value = 'card';
+    ids['flyer-price-style'].handlers.input();
+    await flush();
 
     ids['flyer-price'].value = '';
     drawnText.length = 0;
