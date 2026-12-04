@@ -170,7 +170,7 @@ async function main() {
     assert.ok(heroGradient);
     assert.ok(heroGradient.stops.some(stop => stop.offset === 0.27 && stop.color.endsWith('.98)')));
     assert.ok(heroGradient.stops.some(stop => stop.offset === 0.44 && stop.color.endsWith('.8)')), 'Textbereich soll auch ohne Schatten lesbar bleiben');
-    assert.ok(heroGradient.stops.some(stop => stop.offset === 0.58 && stop.color.endsWith(',0)')), 'Bild muss rechts nach dem Übergang vollständig sichtbar sein');
+    assert.ok(heroGradient.stops.some(stop => Math.abs(stop.offset - 0.58) < 0.001 && stop.color.endsWith(',0)')), 'Bild muss rechts nach dem Übergang vollständig sichtbar sein');
 
     images[4].checked = true;
     images[4].handlers.change();
@@ -273,7 +273,7 @@ async function main() {
     const titlePosition = drawnTextPositions.find(entry => entry.text === 'Ein schöner Ort');
     const subtitlePosition = drawnTextPositions.find(entry => entry.text === 'Wohnen mit Ausblick');
     assert.ok(subtitlePosition.y > titlePosition.y, 'Untertitel muss unter der Überschrift stehen');
-    assert.ok(titlePosition.x + 7 * titlePosition.text.length <= 478, 'Überschrift bleibt im Textbereich');
+    assert.ok(titlePosition.x + 7 * titlePosition.text.length <= 628, 'Überschrift bleibt im Textbereich');
     assert.ok(subtitlePosition.x + 7 * subtitlePosition.text.length <= 478, 'Untertitel bleibt im Textbereich');
     assert.strictEqual(drawnTextStyles.find(entry => entry.text === 'Ein schöner Ort').color, '#061d4b');
     assert.strictEqual(drawnTextStyles.find(entry => entry.text === 'Wohnen mit Ausblick').color, '#0c2d55');
@@ -285,14 +285,42 @@ async function main() {
     ids['flyer-subtitle'].handlers.input();
     await flush();
     assert.strictEqual(ids['flyer-download'].disabled, false);
-    const wrappedTitle = drawnTextPositions.filter(entry => ['Neues Lebensgefühl: Erstbezug in Altenstadt mit großem', 'Garten und viel Platz'].includes(entry.text));
+    const wrappedTitle = drawnTextPositions.filter(entry => entry.text === ids['flyer-title'].value);
     const wrappedSubtitle = drawnTextPositions.find(entry => entry.text === 'Moderne Wohnung mit großem Balkon und weitem Ausblick');
-    assert.ok(wrappedTitle.length > 1 && wrappedSubtitle);
-    assert.ok(wrappedTitle.some(entry => entry.x + 7 * entry.text.length > 416), 'Überschrift soll über den blauen Übergang ins Bild reichen');
+    assert.strictEqual(wrappedTitle.length, 1, 'Breite Überschrift soll unnötige Umbrüche vermeiden');
+    assert.ok(wrappedSubtitle);
+    assert.ok(wrappedTitle.some(entry => entry.x + 7 * entry.text.length > 478), 'Überschrift soll über den bisherigen Textbereich reichen');
     assert.ok(wrappedSubtitle.x + 7 * wrappedSubtitle.text.length > 416, 'Untertitel soll über den blauen Übergang ins Bild reichen');
     assert.ok(!outlinedText.some(entry => wrappedTitle.some(title => title.text === entry.text) || entry.text === wrappedSubtitle.text), 'Hero-Texte dürfen keine Kontur erhalten');
     assert.ok(wrappedSubtitle.y > Math.max(...wrappedTitle.map(entry => entry.y)), 'Untertitel darf den mehrzeiligen Titel nicht überlappen');
-    ids['flyer-title'].value = 'W'.repeat(80);
+    const originalMeasureText = context2d.measureText;
+    context2d.measureText = text => ({ width: text.length * parseFloat(context2d.font.match(/([\d.]+)px/)[1]) * 0.52 });
+    ids['flyer-title'].value = Array(26).fill('Haus').join(' ');
+    for (const format of ['a4', 'status']) {
+        ids['flyer-format'].value = format;
+        drawnTextStyles.length = 0;
+        gradients.length = 0;
+        ids['flyer-format'].handlers.change();
+        await flush();
+        assert.strictEqual(ids['flyer-download'].disabled, false);
+        const titleLines = drawnTextStyles.filter(entry => entry.color === '#061d4b');
+        assert.ok(titleLines.length >= 2 && titleLines.length <= 3, format + ': maximal drei Titelzeilen');
+        assert.strictEqual(titleLines.map(entry => entry.text).join(' '), ids['flyer-title'].value);
+        const fontSize = parseFloat(titleLines[0].font.match(/([\d.]+)px/)[1]);
+        assert.ok(fontSize < (format === 'a4' ? 38 : 48), format + ': lange Überschrift wird verkleinert');
+        const titleRight = 58 + Math.max(...titleLines.map(entry => entry.text.length * fontSize * 0.52));
+        const gradient = gradients.find(item => item.coordinates[0] === 25 && item.coordinates[2] === 1055 && item.coordinates[1] === item.coordinates[3]);
+        const readableStop = gradient.stops.find(stop => stop.color.endsWith('.8)'));
+        assert.ok(25 + 1030 * readableStop.offset >= titleRight - 0.001, format + ': Übergang schützt die gesamte Überschrift');
+    }
+    context2d.measureText = originalMeasureText;
+    ids['flyer-format'].value = 'a4';
+    ids['flyer-title'].value = Array(280).fill('Haus').join(' ');
+    ids['flyer-format'].handlers.change();
+    await flush();
+    assert.strictEqual(ids['flyer-download'].disabled, true, 'Mehr als drei Titelzeilen müssen abgelehnt werden');
+    assert.match(ids['flyer-error'].textContent, /Überschrift oder Untertitel/);
+    ids['flyer-title'].value = 'W'.repeat(100);
     ids['flyer-title'].handlers.input();
     await flush();
     assert.strictEqual(ids['flyer-download'].disabled, true);

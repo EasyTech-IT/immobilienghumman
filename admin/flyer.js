@@ -871,6 +871,42 @@
       // Hero-Bereich
       const photoY = u(112);
       const photoH = u(405);
+      const titleWidth = 570;
+      const subtitleWidth = 420;
+      const titleY = photoY + u(150);
+      let heroTextLayout = null;
+      for (let subtitleSize = fs(14); subtitleSize >= fs(12) && !heroTextLayout; subtitleSize--) {
+        ctx.font = `600 ${subtitleSize}px Montserrat, sans-serif`;
+        const subtitleLines = wrapLines(subtitle, subtitleWidth);
+        const subtitleFits = subtitleLines.length <= 4 &&
+          subtitleLines.every((line) => ctx.measureText(line).width <= subtitleWidth);
+        if (!subtitleFits) continue;
+        const subtitleLineHeight = subtitleSize * 1.35;
+        for (let titleSize = fs(38); titleSize >= fs(19); titleSize--) {
+          ctx.font = `800 ${titleSize}px Montserrat, sans-serif`;
+          const titleLines = wrapLines(title, titleWidth);
+          const titleLineHeight = titleSize * 1.15;
+          const subtitleY = titleLines.length
+            ? titleY + (titleLines.length - 1) * titleLineHeight + u(26)
+            : titleY;
+          const lastY = subtitleLines.length
+            ? subtitleY + (subtitleLines.length - 1) * subtitleLineHeight
+            : titleLines.length
+              ? titleY + (titleLines.length - 1) * titleLineHeight
+              : titleY;
+          if (titleLines.length <= 3 &&
+              titleLines.every((line) => ctx.measureText(line).width <= titleWidth) &&
+              lastY <= photoY + u(325)) {
+            const titleRight = 58 + Math.max(0, ...titleLines.map((line) => ctx.measureText(line).width));
+            heroTextLayout = { titleSize, titleLineHeight, titleRight, subtitleSize, subtitleLineHeight, subtitleY };
+            break;
+          }
+        }
+      }
+      if (!heroTextLayout) {
+        throw new Error("Überschrift oder Untertitel ist zu lang für den Flyer. Bitte kürzen Sie die Angabe.");
+      }
+
       ctx.save();
       rounded(25, photoY, 1030, photoH, 22);
       ctx.clip();
@@ -879,10 +915,11 @@
       if (photos.length) imageCover(photos[0], 25, photoY, 1030, photoH, 0.62);
 
       const heroWash = ctx.createLinearGradient(25, photoY, 1055, photoY);
+      const readableEnd = Math.max(0.44, (heroTextLayout.titleRight - 25) / 1030);
       heroWash.addColorStop(0, "rgba(212,236,252,.98)");
       heroWash.addColorStop(0.27, "rgba(212,236,252,.98)");
-      heroWash.addColorStop(0.44, "rgba(212,236,252,.8)");
-      heroWash.addColorStop(0.58, "rgba(212,236,252,0)");
+      heroWash.addColorStop(readableEnd, "rgba(212,236,252,.8)");
+      heroWash.addColorStop(readableEnd + 0.14, "rgba(212,236,252,0)");
       heroWash.addColorStop(1, "rgba(212,236,252,0)");
       ctx.fillStyle = heroWash;
       ctx.fillRect(25, photoY, 1030, photoH);
@@ -935,49 +972,16 @@
         );
       }
 
-      const heroTextWidth = 420;
-      const titleY = photoY + u(150);
-      let heroTextLayout = null;
-      for (let subtitleSize = fs(14); subtitleSize >= fs(12) && !heroTextLayout; subtitleSize--) {
-        ctx.font = `600 ${subtitleSize}px Montserrat, sans-serif`;
-        const subtitleLines = wrapLines(subtitle, heroTextWidth);
-        const subtitleFits = subtitleLines.length <= 4 &&
-          subtitleLines.every((line) => ctx.measureText(line).width <= heroTextWidth);
-        if (!subtitleFits) continue;
-        const subtitleLineHeight = subtitleSize * 1.35;
-        for (let titleSize = fs(38); titleSize >= fs(19); titleSize--) {
-          ctx.font = `800 ${titleSize}px Montserrat, sans-serif`;
-          const titleLines = wrapLines(title, heroTextWidth);
-          const titleLineHeight = titleSize * 1.15;
-          const subtitleY = titleLines.length
-            ? titleY + (titleLines.length - 1) * titleLineHeight + u(26)
-            : titleY;
-          const lastY = subtitleLines.length
-            ? subtitleY + (subtitleLines.length - 1) * subtitleLineHeight
-            : titleLines.length
-              ? titleY + (titleLines.length - 1) * titleLineHeight
-              : titleY;
-          if (titleLines.length <= 6 &&
-              titleLines.every((line) => ctx.measureText(line).width <= heroTextWidth) &&
-              lastY <= photoY + u(325)) {
-            heroTextLayout = { titleSize, titleLineHeight, subtitleSize, subtitleLineHeight, subtitleY };
-            break;
-          }
-        }
-      }
-      if (!heroTextLayout) {
-        throw new Error("Überschrift oder Untertitel ist zu lang für den Flyer. Bitte kürzen Sie die Angabe.");
-      }
       if (title) {
         ctx.fillStyle = "#061d4b";
         ctx.font = `800 ${heroTextLayout.titleSize}px Montserrat, sans-serif`;
-        lines(title, 58, titleY, heroTextWidth, heroTextLayout.titleLineHeight, 6, "Überschrift");
+        lines(title, 58, titleY, titleWidth, heroTextLayout.titleLineHeight, 3, "Überschrift");
       }
 
       if (subtitle) {
         ctx.fillStyle = "#0c2d55";
         ctx.font = `600 ${heroTextLayout.subtitleSize}px Montserrat, sans-serif`;
-        lines(subtitle, 58, heroTextLayout.subtitleY, heroTextWidth, heroTextLayout.subtitleLineHeight, 4, "Untertitel");
+        lines(subtitle, 58, heroTextLayout.subtitleY, subtitleWidth, heroTextLayout.subtitleLineHeight, 4, "Untertitel");
       }
 
       const isRent = inputs.offer.value === "Mieten";
