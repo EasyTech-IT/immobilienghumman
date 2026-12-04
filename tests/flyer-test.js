@@ -63,6 +63,7 @@ async function main() {
     const drawnText = [];
     const drawnTextStyles = [];
     const drawnTextPositions = [];
+    const outlinedText = [];
     const drawnImages = [];
     const drawImageFilters = [];
     const strokedPaths = [];
@@ -80,6 +81,7 @@ async function main() {
             drawnTextStyles.push({ text, font: context2d.font, color: context2d.fillStyle });
             drawnTextPositions.push({ text, x, y });
         },
+        strokeText: text => outlinedText.push({ text, color: context2d.strokeStyle }),
         drawImage: (...args) => {
             drawnImages.push(args);
             drawImageFilters.push(context2d.filter);
@@ -260,20 +262,25 @@ async function main() {
     const titlePosition = drawnTextPositions.find(entry => entry.text === 'Ein schöner Ort');
     const subtitlePosition = drawnTextPositions.find(entry => entry.text === 'Wohnen mit Ausblick');
     assert.ok(subtitlePosition.y > titlePosition.y, 'Untertitel muss unter der Überschrift stehen');
-    assert.ok(titlePosition.x + 7 * titlePosition.text.length <= 303, 'Überschrift bleibt im farbigen Bereich');
-    assert.ok(subtitlePosition.x + 7 * subtitlePosition.text.length <= 303, 'Untertitel bleibt im farbigen Bereich');
+    assert.ok(titlePosition.x + 7 * titlePosition.text.length <= 478, 'Überschrift bleibt im Textbereich');
+    assert.ok(subtitlePosition.x + 7 * subtitlePosition.text.length <= 478, 'Untertitel bleibt im Textbereich');
     assert.strictEqual(drawnTextStyles.find(entry => entry.text === 'Ein schöner Ort').color, '#061d4b');
     assert.strictEqual(drawnTextStyles.find(entry => entry.text === 'Wohnen mit Ausblick').color, '#0c2d55');
-    ids['flyer-title'].value = 'Neues Lebensgefühl: Erstbezug in Altenstadt';
-    ids['flyer-subtitle'].value = 'Moderne Wohnung mit großem Balkon';
+    ids['flyer-title'].value = 'Neues Lebensgefühl: Erstbezug in Altenstadt mit großem Garten und viel Platz';
+    ids['flyer-subtitle'].value = 'Moderne Wohnung mit großem Balkon und weitem Ausblick';
     drawnText.length = 0;
     drawnTextPositions.length = 0;
+    outlinedText.length = 0;
     ids['flyer-subtitle'].handlers.input();
     await flush();
     assert.strictEqual(ids['flyer-download'].disabled, false);
-    const wrappedTitle = drawnTextPositions.filter(entry => ['Neues Lebensgefühl: Erstbezug in', 'Altenstadt'].includes(entry.text));
-    const wrappedSubtitle = drawnTextPositions.find(entry => entry.text === 'Moderne Wohnung mit großem Balkon');
+    const wrappedTitle = drawnTextPositions.filter(entry => ['Neues Lebensgefühl: Erstbezug in Altenstadt mit großem', 'Garten und viel Platz'].includes(entry.text));
+    const wrappedSubtitle = drawnTextPositions.find(entry => entry.text === 'Moderne Wohnung mit großem Balkon und weitem Ausblick');
     assert.ok(wrappedTitle.length > 1 && wrappedSubtitle);
+    assert.ok(wrappedTitle.some(entry => entry.x + 7 * entry.text.length > 416), 'Überschrift soll über den blauen Übergang ins Bild reichen');
+    assert.ok(wrappedSubtitle.x + 7 * wrappedSubtitle.text.length > 416, 'Untertitel soll über den blauen Übergang ins Bild reichen');
+    assert.ok(outlinedText.some(entry => entry.text === wrappedTitle[0].text && entry.color === 'rgba(212,236,252,.9)'));
+    assert.ok(outlinedText.some(entry => entry.text === wrappedSubtitle.text && entry.color === 'rgba(212,236,252,.9)'));
     assert.ok(wrappedSubtitle.y > Math.max(...wrappedTitle.map(entry => entry.y)), 'Untertitel darf den mehrzeiligen Titel nicht überlappen');
     ids['flyer-title'].value = 'W'.repeat(80);
     ids['flyer-title'].handlers.input();

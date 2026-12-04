@@ -934,7 +934,7 @@
         );
       }
 
-      const heroTextWidth = 245;
+      const heroTextWidth = 420;
       const titleY = photoY + u(150);
       let heroTextLayout = null;
       for (let subtitleSize = fs(14); subtitleSize >= fs(12) && !heroTextLayout; subtitleSize--) {
@@ -959,7 +959,7 @@
           if (titleLines.length <= 6 &&
               titleLines.every((line) => ctx.measureText(line).width <= heroTextWidth) &&
               lastY <= photoY + u(325)) {
-            heroTextLayout = { titleSize, titleLineHeight, subtitleSize, subtitleLineHeight, subtitleY };
+            heroTextLayout = { titleSize, titleLineHeight, titleLines, subtitleSize, subtitleLineHeight, subtitleLines, subtitleY };
             break;
           }
         }
@@ -967,17 +967,26 @@
       if (!heroTextLayout) {
         throw new Error("Überschrift oder Untertitel ist zu lang für den Flyer. Bitte kürzen Sie die Angabe.");
       }
+      ctx.save();
+      ctx.strokeStyle = "rgba(212,236,252,.9)";
+      ctx.lineWidth = 4;
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "rgba(212,236,252,.95)";
+      ctx.shadowBlur = 8;
       if (title) {
         ctx.fillStyle = "#061d4b";
         ctx.font = `800 ${heroTextLayout.titleSize}px Montserrat, sans-serif`;
+        heroTextLayout.titleLines.forEach((line, i) => ctx.strokeText(line, 58, titleY + i * heroTextLayout.titleLineHeight));
         lines(title, 58, titleY, heroTextWidth, heroTextLayout.titleLineHeight, 6, "Überschrift");
       }
 
       if (subtitle) {
         ctx.fillStyle = "#0c2d55";
         ctx.font = `600 ${heroTextLayout.subtitleSize}px Montserrat, sans-serif`;
+        heroTextLayout.subtitleLines.forEach((line, i) => ctx.strokeText(line, 58, heroTextLayout.subtitleY + i * heroTextLayout.subtitleLineHeight));
         lines(subtitle, 58, heroTextLayout.subtitleY, heroTextWidth, heroTextLayout.subtitleLineHeight, 4, "Untertitel");
       }
+      ctx.restore();
 
       const isRent = inputs.offer.value === "Mieten";
       const hasColdPrice = price !== "";
