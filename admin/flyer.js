@@ -869,26 +869,20 @@
       ctx.save();
       rounded(25, photoY, 1030, photoH, 22);
       ctx.clip();
-      ctx.fillStyle = "#dce5e8";
+      ctx.fillStyle = "#d4ecfc";
       ctx.fillRect(25, photoY, 1030, photoH);
       if (photos.length) imageCover(photos[0], 25, photoY, 1030, photoH, 0.62);
 
       const heroWash = ctx.createLinearGradient(25, photoY, 980, photoY);
-      heroWash.addColorStop(0, "rgba(8,29,49,.82)");
-      heroWash.addColorStop(0.44, "rgba(8,29,49,.76)");
-      heroWash.addColorStop(0.69, "rgba(8,29,49,.55)");
-      heroWash.addColorStop(0.86, "rgba(8,29,49,.12)");
-      heroWash.addColorStop(1, "rgba(8,29,49,0)");
+      heroWash.addColorStop(0, "rgba(212,236,252,.98)");
+      heroWash.addColorStop(0.52, "rgba(212,236,252,.96)");
+      heroWash.addColorStop(0.69, "rgba(212,236,252,.90)");
+      heroWash.addColorStop(0.86, "rgba(212,236,252,.38)");
+      heroWash.addColorStop(1, "rgba(212,236,252,0)");
       ctx.fillStyle = heroWash;
       ctx.fillRect(25, photoY, 1030, photoH);
 
-      const heroBase = ctx.createLinearGradient(25, photoY + u(180), 25, photoY + photoH);
-      heroBase.addColorStop(0, "rgba(8,29,49,0)");
-      heroBase.addColorStop(1, "rgba(8,29,49,.25)");
-      ctx.fillStyle = heroBase;
-      ctx.fillRect(25, photoY, 1030, photoH);
-
-      ctx.fillStyle = "rgba(37,99,235,.18)";
+      ctx.fillStyle = "rgba(37,99,235,.10)";
       ctx.beginPath();
       ctx.moveTo(25, photoY);
       ctx.lineTo(118, photoY);
@@ -923,7 +917,7 @@
         ctx.fillText(badge, 101, photoY + u(56));
       }
       if (propertyType) {
-        ctx.fillStyle = "#d7e3ed";
+        ctx.fillStyle = "#174364";
         ctx.font = `700 ${fs(13)}px Montserrat, sans-serif`;
         ctx.fillText(
           propertyType.toLocaleUpperCase("de-DE"),
@@ -933,26 +927,16 @@
       }
       let subtitleY = photoY + u(164);
       if (title) {
-        ctx.shadowColor = "rgba(0,0,0,.2)";
-        ctx.shadowBlur = 12;
-        ctx.shadowOffsetY = 2;
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "#061d4b";
         ctx.font = `800 ${fs(42)}px Montserrat, sans-serif`;
         const titleHeight = lines(title, 58, photoY + u(164), 620, u(48), 3, "Überschrift");
         subtitleY += titleHeight - u(12);
-        ctx.shadowColor = "transparent";
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
       }
 
       if (subtitle) {
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "#0c2d55";
         ctx.font = `600 ${fs(17)}px Montserrat, sans-serif`;
-        ctx.shadowColor = "rgba(0,0,0,.4)";
-        ctx.shadowBlur = 6;
         lines(subtitle, 58, subtitleY, 595, u(22), 2, "Untertitel");
-        ctx.shadowColor = "transparent";
-        ctx.shadowBlur = 0;
       }
 
       const isRent = inputs.offer.value === "Mieten";
@@ -962,8 +946,8 @@
       const hasBothRentPrices = hasColdPrice && hasWarmPrice;
 
       if (location) {
-        icon("location", 58, photoY + photoH - u(59), "#ffffff");
-        ctx.fillStyle = "#ffffff";
+        icon("location", 58, photoY + photoH - u(59), "#0c2d55");
+        ctx.fillStyle = "#0c2d55";
         ctx.font = `600 ${fs(18)}px Montserrat, sans-serif`;
         lines(
           location,

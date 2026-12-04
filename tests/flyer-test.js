@@ -72,7 +72,7 @@ async function main() {
         createLinearGradient: () => ({ addColorStop() {} }),
         fillText: (text, x, y) => {
             drawnText.push(text);
-            drawnTextStyles.push({ text, font: context2d.font });
+            drawnTextStyles.push({ text, font: context2d.font, color: context2d.fillStyle });
             drawnTextPositions.push({ text, x, y });
         },
         drawImage: (...args) => {
@@ -241,6 +241,7 @@ async function main() {
     ids['flyer-qr-hint'].value = 'Code öffnen';
     ids['flyer-qr-caption'].value = 'Mehr erfahren';
     drawnText.length = 0;
+    drawnTextStyles.length = 0;
     drawnTextPositions.length = 0;
     ids['flyer-subtitle'].handlers.input();
     await flush();
@@ -250,6 +251,8 @@ async function main() {
     const titlePosition = drawnTextPositions.find(entry => entry.text === 'Ein schöner Ort');
     const subtitlePosition = drawnTextPositions.find(entry => entry.text === 'Wohnen mit Ausblick');
     assert.ok(subtitlePosition.y > titlePosition.y, 'Untertitel muss unter der Überschrift stehen');
+    assert.strictEqual(drawnTextStyles.find(entry => entry.text === 'Ein schöner Ort').color, '#061d4b');
+    assert.strictEqual(drawnTextStyles.find(entry => entry.text === 'Wohnen mit Ausblick').color, '#0c2d55');
     ids['flyer-qr-title'].value = 'x'.repeat(40);
     ids['flyer-qr-title'].handlers.input();
     await flush();
