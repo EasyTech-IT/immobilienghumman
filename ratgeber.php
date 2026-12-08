@@ -1,9 +1,10 @@
 <?php
-$pageTitle       = 'Immobilien Ratgeber - Expertentipps fuer Kauf, Verkauf & Verwaltung | Immobilien Ghumman';
+$pageTitle       = 'Immobilien Ratgeber - Expertentipps für Kauf, Verkauf & Verwaltung | Immobilien Ghumman';
 $pageDescription = 'Kostenloser Immobilien-Ratgeber von Immobilien Ghumman: Expertentipps zu Kauf, Verkauf, Finanzierung, Hausverwaltung, Kapitalanlage und Steuern im Rhein-Main-Gebiet.';
 $pageKeywords    = 'Immobilien Ratgeber, Immobilie kaufen Tipps, Haus verkaufen Ratgeber, Baufinanzierung Infos, Hausverwaltung Wissen, Kapitalanlage Immobilien Guide';
 $activeNav       = 'ratgeber';
 require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/includes/ratgeber-publication.php';
 
 $articles = [
     [
@@ -12,7 +13,7 @@ $articles = [
         'icon'     => 'fas fa-home',
         'color'    => '#2d6cdf',
         'title'    => 'Immobilie kaufen: Der komplette Ratgeber',
-        'teaser'   => 'Von der Budgetplanung ueber die Objektsuche bis zum Notartermin – alles was Sie als Kaefer wissen muessen.',
+        'teaser'   => 'Von der Budgetplanung über die Objektsuche bis zum Notartermin – alles, was Sie als Käufer wissen müssen.',
         'lese_min' => '8',
         'themen'   => ['Budget & Finanzierung', 'Objektsuche', 'Besichtigung', 'Kaufvertrag', 'Notartermin'],
     ],
@@ -22,7 +23,7 @@ $articles = [
         'icon'     => 'fas fa-sign-hanging',
         'color'    => '#059669',
         'title'    => 'Immobilie verkaufen: So erzielen Sie den Bestpreis',
-        'teaser'   => 'Timing, Preisstrategie, professionelle Vermarktung und rechtssichere Abwicklung – unser Leitfaden fuer Verkaeufer.',
+        'teaser'   => 'Timing, Preisstrategie, professionelle Vermarktung und Abwicklung – unser Leitfaden für Verkäufer.',
         'lese_min' => '10',
         'themen'   => ['Bewertung & Preisfindung', 'Vermarktungsstrategie', 'Besichtigungen', 'Verhandlung', 'Notartermin'],
     ],
@@ -31,28 +32,28 @@ $articles = [
         'kategorie' => 'Finanzierung',
         'icon'     => 'fas fa-landmark',
         'color'    => '#c9a84c',
-        'title'    => 'Baufinanzierung: Zinsen, Eigenkapital & KfW-Foerderung',
-        'teaser'   => 'Wie viel Eigenkapital brauche ich? Welche Foerderungen gibt es? Wie finde ich den besten Zinssatz? Alle Antworten hier.',
+        'title'    => 'Baufinanzierung: Zinsen, Eigenkapital & KfW-Förderung',
+        'teaser'   => 'Wie viel Eigenkapital brauche ich? Welche Förderungen gibt es? Wie finde ich den besten Zinssatz? Alle Antworten hier.',
         'lese_min' => '7',
-        'themen'   => ['Eigenkapital berechnen', 'Zinsbindung', 'KfW-Foerderung', 'Tilgung & Zinsen', 'Anschlussfinanzierung'],
+        'themen'   => ['Eigenkapital berechnen', 'Zinsbindung', 'KfW-Förderung', 'Tilgung & Zinsen', 'Anschlussfinanzierung'],
     ],
     [
         'slug'     => 'hausverwaltung',
         'kategorie' => 'Hausverwaltung',
         'icon'     => 'fas fa-building',
         'color'    => '#7c3aed',
-        'title'    => 'Professionelle Hausverwaltung: Was Eigentuemer wissen muessen',
-        'teaser'   => 'Mietrecht, Nebenkostenabrechnung, Instandhaltungspflichten und WEG-Verwaltung – der Leitfaden fuer Vermieter.',
+        'title'    => 'Professionelle Hausverwaltung: Was Eigentümer wissen müssen',
+        'teaser'   => 'Mietrecht, Nebenkostenabrechnung, Instandhaltungspflichten und WEG-Verwaltung – der Leitfaden für Vermieter.',
         'lese_min' => '9',
-        'themen'   => ['Mietvertraege', 'Nebenkostenabrechnung', 'Instandhaltung', 'Eigentuemerabrechnung', 'WEG-Verwaltung'],
+        'themen'   => ['Mietverträge', 'Nebenkostenabrechnung', 'Instandhaltung', 'Eigentümerabrechnung', 'WEG-Verwaltung'],
     ],
     [
         'slug'     => 'kapitalanlage-tipps',
         'kategorie' => 'Kapitalanlage',
         'icon'     => 'fas fa-chart-line',
         'color'    => '#ef4444',
-        'title'    => 'Immobilien als Kapitalanlage: Rendite & Risiken richtig einschaetzen',
-        'teaser'   => 'Renditeberechnung, Standortwahl, Finanzierungsstrategien und Risikomanagement fuer private Immobilieninvestoren.',
+        'title'    => 'Immobilien als Kapitalanlage: Rendite & Risiken richtig einschätzen',
+        'teaser'   => 'Renditeberechnung, Standortwahl, Finanzierungsstrategien und Risikomanagement für private Immobilieninvestoren.',
         'lese_min' => '11',
         'themen'   => ['Renditeberechnung', 'Standortanalyse', 'Finanzierungshebel', 'Steueroptimierung', 'Portfolio aufbauen'],
     ],
@@ -62,7 +63,7 @@ $articles = [
         'icon'     => 'fas fa-file-invoice-dollar',
         'color'    => '#0891b2',
         'title'    => 'Steuern bei Immobilien: Alle Vorteile nutzen',
-        'teaser'   => 'AfA, Werbungskosten, Spekulationssteuer, Grunderwerbsteuer und Steuerfreiheit beim Verkauf – der steuerliche Ueberblick.',
+        'teaser'   => 'AfA, Werbungskosten, Spekulationssteuer, Grunderwerbsteuer und Steuerfreiheit beim Verkauf – der steuerliche Überblick.',
         'lese_min' => '8',
         'themen'   => ['AfA (Abschreibung)', 'Werbungskosten', 'Spekulationssteuer', 'Grunderwerbsteuer', 'Selbstgenutztes Eigentum'],
     ],
@@ -71,8 +72,8 @@ $articles = [
         'kategorie' => 'Markt',
         'icon'     => 'fas fa-city',
         'color'    => '#d97706',
-        'title'    => '        Immobilienmarkt Rhein-Main: Aktuelle Trends & Prognosen',
-                'teaser'   => 'Wie entwickeln sich die Preise in Bad Vilbel, Frankfurt und der Region? Unsere aktuelle Markteinschaetzung.',
+        'title'    => 'Immobilienmarkt Rhein-Main: Aktuelle Trends & Prognosen',
+        'teaser'   => 'Welche Faktoren beeinflussen die Preise in Bad Vilbel, Frankfurt und der Region? Unsere Markteinschätzung.',
         'lese_min' => '6',
         'themen'   => ['Preisentwicklung', 'Nachfrage & Angebot', 'Zinsprognose', 'Hotspots', 'Investitionspotenzial'],
     ],
@@ -81,22 +82,47 @@ $articles = [
         'kategorie' => 'Kauf',
         'icon'     => 'fas fa-key',
         'color'    => '#7c3aed',
-        'title'    => 'Erstimmobilienkauf: Haufige Fehler und wie Sie sie vermeiden',
-        'teaser'   => 'Checkliste fuer Erstkaeufer: Was Sie unbedingt beachten muessen, um teure Fehler beim ersten Immobilienkauf zu vermeiden.',
+        'title'    => 'Erstimmobilienkauf: Häufige Fehler und wie Sie sie vermeiden',
+        'teaser'   => 'Checkliste für Erstkäufer: Was Sie beachten sollten, um Fehler beim ersten Immobilienkauf zu vermeiden.',
         'lese_min' => '7',
-        'themen'   => ['Haeufige Fallen', 'Kaufnebenkosten', 'Finanzierungsfehler', 'Besichtigungstipps', 'Checkliste'],
+        'themen'   => ['Häufige Fallen', 'Kaufnebenkosten', 'Finanzierungsfehler', 'Besichtigungstipps', 'Checkliste'],
     ],
     [
         'slug'     => 'mietrecht',
         'kategorie' => 'Hausverwaltung',
         'icon'     => 'fas fa-gavel',
         'color'    => '#059669',
-        'title'    => 'Mietrecht kompakt: Rechte und Pflichten fuer Vermieter',
-        'teaser'   => 'Was muss ich als Vermieter beachten? Kuendigungsfristen, Mietpreisbremse, Schoenheitsreparaturen – das Wichtigste im Ueberblick.',
+        'title'    => 'Mietrecht kompakt: Rechte und Pflichten für Vermieter',
+        'teaser'   => 'Was muss ich als Vermieter beachten? Kündigungsfristen, Mietpreisbremse, Schönheitsreparaturen – das Wichtigste im Überblick.',
         'lese_min' => '9',
-        'themen'   => ['Kuendigungsrecht', 'Mietpreisbremse', 'Kaution', 'Schoenheitsreparaturen', 'Mietminderung'],
+        'themen'   => ['Kündigungsrecht', 'Mietpreisbremse', 'Kaution', 'Schönheitsreparaturen', 'Mietminderung'],
     ],
 ];
+
+$knownSlugs = array_column($articles, 'slug');
+$articles = array_values(array_filter($articles, static function (array $article): bool {
+    return ratgeber_load_published($article['slug']) !== null;
+}));
+foreach (glob(__DIR__ . '/includes/ratgeber-articles/*.php') ?: [] as $articleFile) {
+    $slug = basename($articleFile, '.php');
+    if (in_array($slug, $knownSlugs, true)) {
+        continue;
+    }
+    $article = ratgeber_load_published($slug);
+    if ($article === null) {
+        continue;
+    }
+    $articles[] = [
+        'slug' => $slug,
+        'kategorie' => $article['kategorie'],
+        'icon' => 'fas fa-book-open',
+        'color' => '#2d6cdf',
+        'title' => $article['title'],
+        'teaser' => $article['description'],
+        'lese_min' => $article['lese_min'],
+        'themen' => $article['card_topics'] ?? [],
+    ];
+}
 ?>
 
 <!-- Page Hero -->
@@ -109,7 +135,7 @@ $articles = [
         </nav>
         <div class="page-hero-badge"><i class="fas fa-book-open"></i> Expertenwissen</div>
         <h1>Immobilien <span class="accent">Ratgeber</span></h1>
-        <p>Kostenlose Expertentipps zu Kauf, Verkauf, Finanzierung, Hausverwaltung, Kapitalanlage und Steuern – verstaendlich erklaert von unseren Experten.</p>
+        <p>Kostenlose Expertentipps zu Kauf, Verkauf, Finanzierung, Hausverwaltung, Kapitalanlage und Steuern – verständlich erklärt von unseren Experten.</p>
         <div class="page-hero-btns">
             <a href="#artikel" class="btn-hero-primary"><i class="fas fa-book-open"></i> Zum Ratgeber</a>
             <a href="<?= BASE ?>/analyse-beratung?bereich=immobilie#analyser" class="btn-hero-secondary"><i class="fas fa-calculator"></i> Kostenlose Bewertung</a>
@@ -154,13 +180,9 @@ $articles = [
                                 <span style="background:var(--premium-offwhite);border:1px solid var(--premium-border);color:var(--premium-text-lt);font-size:.72rem;padding:.2rem .6rem;border-radius:20px"><?= htmlspecialchars($thema, ENT_QUOTES) ?></span>
                             <?php endforeach; ?>
                         </div>
-                        <?php if (is_file(__DIR__ . '/includes/ratgeber-articles/' . $a['slug'] . '.php')): ?>
-                        <a href="<?= BASE ?>/ratgeber/<?= htmlspecialchars($a['slug'], ENT_QUOTES) ?>" class="service-card-link" style="font-size:.875rem;font-weight:700;color:<?= $a['color'] ?>;text-decoration:none">
+                        <a href="<?= BASE ?>/ratgeber/<?= htmlspecialchars($a['slug'], ENT_QUOTES) ?>" aria-label="Artikel lesen: <?= htmlspecialchars($a['title'], ENT_QUOTES) ?>" class="service-card-link" style="font-size:.875rem;font-weight:700;color:<?= $a['color'] ?>;text-decoration:none">
                             Artikel lesen <i class="fas fa-arrow-right"></i>
                         </a>
-                        <?php else: ?>
-                        <span style="font-size:.8rem;color:var(--premium-text-lt)">Artikel in Vorbereitung</span>
-                        <?php endif; ?>
                     </div>
                 </article>
             <?php endforeach; ?>
@@ -173,10 +195,10 @@ $articles = [
     <div class="container">
         <div class="two-col" style="align-items:center">
             <div class="reveal">
-                <span class="section-tag">Persoenliche Beratung</span>
+                <span class="section-tag">Persönliche Beratung</span>
                 <h2 class="section-heading">Noch Fragen? <span class="accent">Wir helfen gerne.</span></h2>
                 <div class="divider-gold"></div>
-                <p style="color:var(--premium-text-lt);margin:1.5rem 0">Unsere Ratgeber geben einen guten Ueberblick – aber jede Immobiliensituation ist individuell. Sprechen Sie kostenlos mit unseren Experten.</p>
+                <p style="color:var(--premium-text-lt);margin:1.5rem 0">Unsere Ratgeber geben einen guten Überblick – aber jede Immobiliensituation ist individuell. Sprechen Sie kostenlos mit unseren Experten.</p>
                 <div style="display:flex;gap:1rem;flex-wrap:wrap">
                     <a href="tel:+4916098787878" class="btn-premium"><i class="fas fa-phone"></i> Kostenlos anrufen</a>
                     <a href="https://wa.me/4916098787878" class="btn-outline-premium" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> WhatsApp</a>
@@ -186,7 +208,7 @@ $articles = [
                 <div style="display:grid;gap:1rem">
                     <?php
                     $quicktipps = [
-                        ['fas fa-calculator', 'Kostenlose Immobilienbewertung', 'Erfahren Sie in 24 h den Marktwert Ihrer Immobilie.', BASE . '/analyse-beratung?bereich=immobilie#analyser'],
+                        ['fas fa-calculator', 'Kostenlose Immobilienbewertung', 'Fragen Sie eine erste Einschätzung für Ihre Immobilie an.', BASE . '/analyse-beratung?bereich=immobilie#analyser'],
                         ['fas fa-chart-line', 'Kapitalanlage-Beratung', 'Renditechancen im Rhein-Main-Gebiet entdecken.', BASE . '/kapitalanlage'],
                         ['fas fa-magnifying-glass-chart', 'Marktanalyse anfragen', 'Datenbasierte Entscheidungsgrundlage erhalten.', BASE . '/analyse-beratung'],
                     ];
@@ -211,8 +233,8 @@ $articles = [
 <!-- CTA -->
 <section class="cta-banner">
     <div class="container-sm">
-        <h2>Ihr Immobilienexperte persoenlich erreichbar</h2>
-        <p>Nutzen Sie unser Expertenwissen aus ueber 10 Jahren Markterfahrung im Rhein-Main-Gebiet.</p>
+        <h2>Ihr Immobilienexperte persönlich erreichbar</h2>
+        <p>Nutzen Sie unser Expertenwissen aus über 10 Jahren Markterfahrung im Rhein-Main-Gebiet.</p>
         <div class="cta-banner-btns">
             <a href="tel:+4916098787878" class="btn-hero-primary"><i class="fas fa-phone"></i> Jetzt anrufen</a>
             <a href="https://wa.me/4916098787878" class="btn-hero-secondary" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> WhatsApp</a>

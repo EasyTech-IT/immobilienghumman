@@ -1160,7 +1160,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div id="kformSuccess" style="display:none">
                     <span class="kform-success-icon"><i class="fas fa-check-circle"></i></span>
                     <h4 class="kform-success-title">Vielen Dank!</h4>
-                    <p class="kform-success-text">Ihre Anfrage wurde erfolgreich übermittelt. Wir melden uns schnellstmöglich bei Ihnen.<br>Eine Bestätigungs-E-Mail wurde an Ihre Adresse gesendet.</p>
+                    <p class="kform-success-text">Ihre Anfrage wurde erfolgreich übermittelt. Wir melden uns schnellstmöglich bei Ihnen.</p>
                     <a href="tel:+4916098787878" class="kform-success-cta"><i class="fas fa-phone"></i> 0160 9878 7878</a>
                 </div>
 

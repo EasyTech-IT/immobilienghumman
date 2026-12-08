@@ -6,21 +6,22 @@
  * (Routing per .htaccess: ^ratgeber/<slug> -> ratgeber-artikel.php?slug=<slug>)
  */
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/ratgeber-publication.php';
 
 $slug = (string)($_GET['slug'] ?? '');
-$file = __DIR__ . '/includes/ratgeber-articles/' . $slug . '.php';
+$a = ratgeber_load_published($slug);
 
-if (!preg_match('/^[a-z0-9-]+$/', $slug) || !is_file($file)) {
+if ($a === null) {
     http_response_code(404);
     require __DIR__ . '/404.php';
     exit;
 }
 
-$a = require $file;
-
 $base      = rtrim(SITE_URL, '/');
 $url       = $base . '/ratgeber/' . $slug;
 $updated   = $a['updated'];
+$published = $a['published'] ?? $a['publish_on'] ?? $updated;
+$updated   = max($updated, $published);
 $ldFlags   = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG;
 
 $faqLd = [];
@@ -40,7 +41,7 @@ $ld = [
             'headline'         => $a['title'],
             'description'      => $a['description'],
             'inLanguage'       => 'de-DE',
-            'datePublished'    => $a['published'] ?? $updated,
+            'datePublished'    => $published,
             'dateModified'     => $updated,
             'mainEntityOfPage' => $url,
             'author'           => ['@type' => 'Organization', 'name' => 'Immobilien Ghumman', 'url' => $base],
@@ -133,9 +134,8 @@ require_once __DIR__ . '/includes/header.php';
         <h2>Weiterlesen</h2>
         <div class="ra-related">
             <?php foreach ($a['related'] as $rel):
-                $relFile = __DIR__ . '/includes/ratgeber-articles/' . $rel . '.php';
-                if (!is_file($relFile)) continue;
-                $relData = require $relFile; ?>
+                $relData = ratgeber_load_published($rel);
+                if ($relData === null) continue; ?>
                 <a href="<?= BASE ?>/ratgeber/<?= htmlspecialchars($rel, ENT_QUOTES) ?>"><?= htmlspecialchars($relData['title'], ENT_QUOTES) ?></a>
             <?php endforeach; ?>
         </div>

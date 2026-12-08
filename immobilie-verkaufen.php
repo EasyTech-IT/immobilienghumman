@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/ratgeber-publication.php';
 
 $pageTitle = 'Immobilie verkaufen: Begleitung in Bad Vilbel & Rhein-Main';
 $pageDescription = 'Immobilienverkauf in Bad Vilbel und Rhein-Main: Marktwert einordnen, Vermarktung planen und den Verkauf bis zur Übergabe begleiten.';
@@ -85,6 +86,11 @@ require_once __DIR__ . '/includes/header.php';
                     <div><h3>Verhandlung und Übergabe begleiten</h3><p>Wir unterstützen die Abstimmung bis zum Notartermin und zur Übergabe der Immobilie.</p></div>
                 </li>
             </ol>
+            <?php if (ratgeber_load_published('immobilie-verkaufen') !== null): ?>
+                <a class="seller-inline-link" href="<?= BASE ?>/ratgeber/immobilie-verkaufen">
+                    Ratgeber zum Immobilienverkauf lesen <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            <?php endif; ?>
         </div>
     </section>
 

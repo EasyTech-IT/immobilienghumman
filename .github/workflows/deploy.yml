@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ionos-production-deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -33,6 +37,7 @@ jobs:
           rsync -a ./ _deploy/ \
             --exclude '.git' \
             --exclude '.github' \
+            --exclude '.agents' \
             --exclude '_deploy' \
             --exclude '*.md' \
             --exclude 'gitignore.txt' \
@@ -55,7 +60,14 @@ jobs:
           set sftp:connect-program "ssh -a -x -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
           set net:max-retries 2
           set cmd:fail-exit yes
-          mirror -R --verbose=1 --parallel=4 ./_deploy "$SFTP_REMOTE_PATH"
+          set xfer:use-temp-file yes
+          set xfer:temp-file-name ".*.lftp-tmp"
+          put ./_deploy/includes/ratgeber-publication.php -o "$SFTP_REMOTE_PATH/includes/ratgeber-publication.php"
+          put ./_deploy/ratgeber-artikel.php -o "$SFTP_REMOTE_PATH/ratgeber-artikel.php"
+          put ./_deploy/sitemap.php -o "$SFTP_REMOTE_PATH/sitemap.php"
+          put ./_deploy/datenschutz.php -o "$SFTP_REMOTE_PATH/datenschutz.php"
+          put ./_deploy/includes/expose-confirmation.php -o "$SFTP_REMOTE_PATH/includes/expose-confirmation.php"
+          mirror -R --verbose=1 --parallel=4 --transfer-all ./_deploy "$SFTP_REMOTE_PATH"
           put ./htaccess.txt -o "$SFTP_REMOTE_PATH/.htaccess"
           bye
           EOF

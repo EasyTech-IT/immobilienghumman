@@ -10,6 +10,7 @@
  */
 ob_start();
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/ratgeber-publication.php';
 $bootstrapOutput = ob_get_clean();
 if ($bootstrapOutput !== '') {
     error_log('Sitemap bootstrap output suppressed.');
@@ -38,11 +39,18 @@ $staticPages = [
     // Ratgeber-Artikel (aus includes/ratgeber-articles/)
 ];
 foreach (glob(__DIR__ . '/includes/ratgeber-articles/*.php') ?: [] as $articleFile) {
+    $slug = basename($articleFile, '.php');
+    $article = ratgeber_load_published($slug);
+    if ($article === null) {
+        continue;
+    }
     $staticPages[] = [
-        'loc'      => '/ratgeber/' . basename($articleFile, '.php'),
+        'loc'      => '/ratgeber/' . $slug,
         'priority' => '0.60',
         'freq'     => 'monthly',
-        'lastmod'  => date('Y-m-d', filemtime($articleFile)),
+        'lastmod'  => isset($article['publish_on'])
+            ? max($article['updated'], $article['publish_on'])
+            : date('Y-m-d', filemtime($articleFile)),
     ];
 }
 $staticPages = array_merge($staticPages, [    // Rechtliches (niedrige Priorität)
